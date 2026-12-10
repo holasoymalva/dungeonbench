@@ -10,6 +10,7 @@
   "dependencies": {
     "@dungeonbench/dungeon-engine": "workspace:*",
     "@dungeonbench/agent-harness": "workspace:*",
-    "@ai-sdk/openai": "^4.0.133"
+    "@ai-sdk/openai": "^4.0.133",
+    "@dungeonbench/telemetry": "workspace:*"
   }
 }

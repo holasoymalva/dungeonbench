@@ -5,6 +5,12 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: /^@dungeonbench\/telemetry$/,
+        replacement: fileURLToPath(
+          new URL('./packages/telemetry/src/index.ts', import.meta.url),
+        ),
+      },
+      {
         find: /^@dungeonbench\/dungeon-engine$/,
         replacement: fileURLToPath(
           new URL('./packages/dungeon-engine/src/index.ts', import.meta.url),

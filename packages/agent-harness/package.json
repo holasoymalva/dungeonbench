@@ -1,6 +1,6 @@
 {
   "name": "@dungeonbench/agent-harness",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -15,6 +15,7 @@
   "dependencies": {
     "@dungeonbench/dungeon-engine": "workspace:*",
     "ai": "^7.1.4",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@dungeonbench/telemetry": "workspace:*"
   }
 }

@@ -1,6 +1,6 @@
 # Architecture
 
-The dungeon engine is a pure TypeScript package. The CLI depends on the engine and supplies a fixed script. The agent harness wraps the same engine for model runs. The CLI chooses a provider and writes the JSON artifact.
+The dungeon engine is a pure TypeScript package. The CLI depends on the engine and supplies a fixed script. The agent harness wraps the same engine for model runs. The CLI chooses a provider, configures optional tracing, flushes the SDK, and writes the JSON artifact.
 
 ## Engine API
 
@@ -24,4 +24,4 @@ The event stream records a normalized action followed by its effects and any ter
 
 The harness prepares a fresh model request from the initial observation and a history of approved tool feedback with subsequent observations. It validates the six tool schemas before calling the engine and handles tool calls in response order. Raw model text and malformed inputs are excluded from the next request. Full state and game events stay on the trusted side.
 
-The run record separates engine events from execution events for model requests, reported usage, tool calls, and termination. This provides instrumentation points for Phase 3. Provider errors are recorded by category. In-progress runs are held in memory, and the CLI writes the record after the harness returns.
+The run record separates engine events from execution events for model requests, reported usage, tool calls, and termination. Phase 3 uses a typed observer to start and close Sentry spans around the model and tool operations. The telemetry package has no engine dependency. Provider errors are recorded by category. In-progress runs are held in memory, and the CLI writes the record after the harness returns.

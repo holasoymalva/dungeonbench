@@ -5,6 +5,8 @@ import { createOpenAI } from '@ai-sdk/openai';
 import { replayRun, runDungeon } from '@dungeonbench/agent-harness';
 import { fixtureIds, type FixtureId } from '@dungeonbench/dungeon-engine';
 
+import { configureTelemetry } from '@dungeonbench/telemetry';
+
 const help = `Usage:
   pnpm dungeonbench run --model openai/<model> --fixture <easy|medium|hard> --seed <seed>
     [--max-model-turns 24] [--token-budget 30000] [--timeout-ms 120000] [--out <file>]
@@ -70,18 +72,36 @@ async function main(args: string[]) {
   const openai = createOpenAI({ apiKey });
   const tokenCount = (value: unknown) =>
     typeof value === 'number' ? value : null;
-  const run = await runDungeon({
-    model: openai.chat(modelId),
-    provider: 'openai',
-    fixture,
-    seed: values.seed,
-    configuration,
-    readReportedUsage: (raw) => ({
-      inputTokens: tokenCount(raw?.prompt_tokens),
-      outputTokens: tokenCount(raw?.completion_tokens),
-      totalTokens: tokenCount(raw?.total_tokens),
-    }),
-  });
+  const telemetry = configureTelemetry();
+  let run;
+  let flushStatus: Awaited<ReturnType<typeof telemetry.flush>>;
+  try {
+    run = await runDungeon({
+      model: openai.chat(modelId),
+      provider: 'openai',
+      fixture,
+      seed: values.seed,
+      configuration,
+      ...(telemetry.telemetry ? { telemetry: telemetry.telemetry } : {}),
+      initialTelemetryStatus: telemetry.initialStatus,
+      readCachedInputTokens: (raw) => {
+        const details = raw?.prompt_tokens_details;
+        return details &&
+          typeof details === 'object' &&
+          'cached_tokens' in details
+          ? tokenCount(details.cached_tokens)
+          : null;
+      },
+      readReportedUsage: (raw) => ({
+        inputTokens: tokenCount(raw?.prompt_tokens),
+        outputTokens: tokenCount(raw?.completion_tokens),
+        totalTokens: tokenCount(raw?.total_tokens),
+      }),
+    });
+  } finally {
+    flushStatus = await telemetry.flush();
+  }
+  run.telemetry.flushStatus = flushStatus;
   const path = resolve(values.out ?? `runs/${run.runId}.json`);
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, JSON.stringify(run, null, 2) + '\n', {
@@ -94,6 +114,8 @@ async function main(args: string[]) {
       ...run.result,
       terminationReason: run.terminationReason,
       usage: run.usage,
+      telemetry: run.telemetry,
+      conversationId: run.conversationId,
     }),
   );
   if (run.result.status !== 'won') process.exitCode = 1;

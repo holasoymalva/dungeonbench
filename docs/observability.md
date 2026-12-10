@@ -1,0 +1,69 @@
+# Sentry Agent Tracing
+
+DungeonBench uses Sentry Node SDK 11.26.0 with Vercel AI SDK 7.1.4 and the OpenAI adapter 4.0.133. Create a Node.js project in Sentry and use its DSN. Set the following in the shell or a local `.env`, starting from `.env.example`.
+
+| Variable                    | Purpose                                                                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `OPENAI_API_KEY`            | OpenAI credential for live gameplay.                                                                                         |
+| `SENTRY_DSN`                | Node.js project DSN. Omit it to disable tracing.                                                                             |
+| `SENTRY_ENVIRONMENT`        | Optional filter for grouping runs, such as `dungeonbench-smoke`.                                                             |
+| `SENTRY_RELEASE`            | Optional release or commit identifier.                                                                                       |
+| `SENTRY_TRACES_SAMPLE_RATE` | Fraction of runs sampled, between 0 and 1. Defaults to 1 with a DSN. Use 1.0 for challenge experiments and 0 to disable.     |
+| `SENTRY_CAPTURE_PROMPTS`    | Set to `true` to record the static instructions and approved observation history sent in model requests. Defaults to false.  |
+| `SENTRY_CAPTURE_RESPONSES`  | Set to `true` to record the validated tool requests from model responses and safe tool outcome summaries. Defaults to false. |
+
+## Span hierarchy and conversations
+
+```text
+invoke_agent DungeonBench                 gen_ai.invoke_agent
+├── chat <model ID>                       gen_ai.chat
+├── execute_tool <tool name>              gen_ai.execute_tool
+├── chat <model ID>                       gen_ai.chat
+└── ...
+```
+
+The embedded Sentry SDK streams its AI spans. The CLI initializes it before starting gameplay. Model and tool spans are siblings so tool processing is excluded from the model span. The root records the run, model, fixture, harness version, budgets and outcome. The model span records the requested and returned model IDs, measured latency, finish reason, known usage and safe error categories. Tool spans record validated arguments, local action index, remaining actions and outcome. Calls skipped because of a limit are marked `skipped`. Game rule rejections and invalid model arguments mark the tool span as failed. Infrastructure exceptions have their own category, and ordinary game losses leave the agent span successful as an execution.
+
+Sentry supports automatic Vercel AI instrumentation for this version. DungeonBench uses the documented manual conventions because the automatic integration wraps every `generateText` call in its own agent span, reads SDK-normalized usage, and can expose unchecked model output when content capture is enabled. Tool execution also happens outside `generateText`. Automatic integrations are disabled so each action and model call creates a single AI span. [Vercel AI integration](https://docs.sentry.io/platforms/javascript/guides/node/configuration/integrations/vercelai/), [manual instrumentation](https://docs.sentry.io/platforms/javascript/guides/node/agent-tracing/manual-instrumentation/).
+
+The run UUID doubles as its opaque conversation ID. Every AI span uses the supported `setConversationId` mechanism in an isolation scope and carries `gen_ai.conversation.id`. Tool spans and opt-in model outputs share a generated turn and call ID. The run artifact stores the conversation ID and sampled trace ID for lookup. Content capture adds transcript detail; the conversation timeline can still correlate spans with both flags off. [Sentry Conversations](https://docs.sentry.io/product/agents/conversations/).
+
+## Data and accounting
+
+The telemetry package receives structured run metadata and safe projections. It receives no seed, full map, undiscovered trap positions, solver output, raw provider exception text, raw invalid arguments, or private reasoning. Free-form model text is excluded even with response capture enabled. Validated tool names and arguments are part of action diagnostics independently of transcript capture. Keep run artifacts private because they include the seed and replay events.
+
+Usage uses measured provider counts. OpenAI counts are read from its raw usage object so omitted fields stay unknown. Unknown values are omitted from spans and stored as JSON `null` in the record. Cache reads are a subset of input tokens. The harness records provider cost and currency only when supplied. It can send a reported USD cost using Sentry's cost attribute. Otherwise, Sentry can estimate cost for known models based on usage and its pricing catalog. A dashboard estimate or zero for unavailable pricing is not a provider charge. [Sentry model costs](https://docs.sentry.io/product/agents/costs/).
+
+Local diagnostics count calls that repeat a previously executed normalized action, the longest invalid streak, repeated observations ignoring the remaining step count, and successful moves that revisit a prior position. A movement cycle is a revisit within the previous eight successful moves. The record includes prompt bytes and measured input tokens per turn, first-to-last growth, the input/output token ratio when defined, and executed tool calls per escape for winning runs. Diagnostics are observational.
+
+## Smoke test with a real model and Sentry project
+
+Set the credentials in the shell or `.env`. Enable both content flags for a controlled transcript check.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+SENTRY_ENVIRONMENT=dungeonbench-smoke SENTRY_TRACES_SAMPLE_RATE=1.0 \
+  SENTRY_CAPTURE_PROMPTS=true SENTRY_CAPTURE_RESPONSES=true \
+  pnpm dungeonbench run --model openai/gpt-4.1-mini --fixture easy \
+  --seed demo-v1 --out runs/sentry-smoke.json
+pnpm dungeonbench replay runs/sentry-smoke.json
+```
+
+The CLI writes a new record even if the model loses. Use a fresh output path for repeated tests. Verify remotely after a run with real credentials:
+
+1. Open **Explore → Agents** (AI Agents). Filter to the Node.js project and the `dungeonbench-smoke` environment. Find `DungeonBench`.
+2. In **Models**, check the returned model, per-call latency, and input, output, total and cached token counts when reported.
+3. In **Tools**, check that the model's chosen dungeon tools appear. Inspect a rejected action from a natural run to confirm its category and reason.
+4. Open the run trace from AI Spans. Check that the root matches the artifact trace ID and that its model and tool spans are siblings.
+5. In **Conversations**, search by the artifact conversation ID and open the Timeline and Transcript. Confirm that the model and tools belong to that run and that only opted-in safe content appears.
+
+These remote checks require access to a real model and Sentry project. Local tests use the real Sentry SDK with an in-memory transport and mock model calls.
+
+## Troubleshooting
+
+- A record with `telemetry.status=disabled` indicates no DSN or zero sampling. Use 1.0 when debugging a controlled run.
+- `sampled_out` means no trace ID was assigned for sending. `error` can indicate invalid configuration or an SDK failure.
+- `flushStatus=flushed` means the SDK finished its flush within two seconds. It does not prove dashboard ingestion. If the trace is missing, check the DSN, project, environment, time range, and network access. `incomplete` means flushing failed or timed out.
+- A model provider failure still produces a local run artifact when the run reached the harness. Check the provider status on the model span if available. An unset OpenAI key prevents a run from starting.
+- Empty transcript content is expected with capture off. Conversation metadata remains available on the spans, and oversized content is omitted.

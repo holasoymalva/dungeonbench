@@ -1,6 +1,6 @@
 # DungeonBench engineering conventions
 
-- Follow the current phase and its acceptance criteria. Phase 2 adds the local agent harness, OpenAI CLI integration, and offline replay to the existing dungeon engine.
+- Follow the current phase and its acceptance criteria. Phase 3 adds optional Sentry Agent Tracing and observational diagnostics to the existing gameplay and replay flow.
 - Use strict TypeScript and ESM. Use `.js` extensions in relative imports that will be emitted by TypeScript.
 - Keep the engine independent of I/O, model SDKs, rendering, databases, and telemetry. State transitions must depend only on the input state and action.
 - Keep the full state, seed, fixture definitions, event stream, and reference solver on the trusted side. Send the agent only the observation and any explicitly allowlisted action feedback.
@@ -9,4 +9,4 @@
 - Record actual measurements when model experiments are introduced. Identify scripted runs as demonstrations.
 - Before handing off a change, run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm format:check`.
 
-See [architecture](docs/architecture.md) and [benchmark design](docs/benchmark-design.md).
+For telemetry conventions, see [observability](docs/observability.md). See [architecture](docs/architecture.md) and [benchmark design](docs/benchmark-design.md).

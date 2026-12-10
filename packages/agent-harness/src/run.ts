@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { generateText, type LanguageModel, type LanguageModelUsage } from 'ai';
+import {
+  APICallError,
+  generateText,
+  type LanguageModel,
+  type LanguageModelUsage,
+} from 'ai';
 import {
   createGame,
   observe,
@@ -9,6 +14,13 @@ import {
   type GameEvent,
 } from '@dungeonbench/dungeon-engine';
 import enginePackage from '@dungeonbench/dungeon-engine/package.json' with { type: 'json' };
+import type {
+  RunTelemetry,
+  TraceSummary,
+  TraceToolRequest,
+} from '@dungeonbench/telemetry';
+import harnessPackage from '../package.json' with { type: 'json' };
+import { Diagnostics } from './diagnostics.js';
 import { dungeonTools, isToolName, parseTool, type ToolName } from './tools.js';
 
 export const engineVersion = enginePackage.version;
@@ -39,6 +51,7 @@ export type TerminationReason =
   | 'usage_unavailable'
   | 'timeout'
   | 'provider_error'
+  | 'tool_error'
   | 'no_tool_calls';
 
 export interface ToolCallRecord {
@@ -47,7 +60,17 @@ export interface ToolCallRecord {
   name: ToolName | null;
   action: AgentAction | null;
   executed: boolean;
-  outcome: 'ok' | 'invalid_tool' | 'invalid_action' | 'skipped';
+  outcome:
+    | 'ok'
+    | 'invalid_tool'
+    | 'invalid_action'
+    | 'skipped'
+    | 'infrastructure_error';
+  traceCallId: string;
+  durationMs: number;
+  actionIndex: number | null;
+  remainingActions: number;
+  reason?: string;
 }
 
 export type ExecutionEvent =
@@ -58,12 +81,16 @@ export type ExecutionEvent =
       durationMs: number;
       usage: TokenUsage;
       reportedCost: ReportedCost | null;
+      cachedInputTokens: number | null;
+      finishReason: string;
+      responseModel: string;
     }
   | {
       type: 'model_interrupted';
       turn: number;
       durationMs: number;
       reason: 'provider_error' | 'timeout';
+      providerStatus?: number;
     }
   | { type: 'tool_call'; call: ToolCallRecord }
   | { type: 'terminated'; reason: TerminationReason };
@@ -72,6 +99,14 @@ export interface RunRecord {
   schemaVersion: 1;
   runId: string;
   timestamp: string;
+  harnessVersion: string;
+  conversationId: string;
+  telemetry: TraceSummary & {
+    flushStatus: 'flushed' | 'incomplete' | 'not_attempted';
+  };
+  diagnostics: ReturnType<Diagnostics['result']>;
+  cachedInputTokens: number | null;
+  costSource: 'provider' | null;
   engineVersion: string;
   fixture: FixtureId;
   seed: string;
@@ -100,8 +135,11 @@ interface RunOptions {
   fixture: FixtureId;
   seed: string;
   configuration: RunConfig;
+  telemetry?: RunTelemetry;
+  initialTelemetryStatus?: 'disabled' | 'error';
   /** An adapter may read provider usage before SDK normalization changes missing fields. */
   readReportedUsage?: (raw: LanguageModelUsage['raw']) => TokenUsage;
+  readCachedInputTokens?: (raw: LanguageModelUsage['raw']) => number | null;
   /** An adapter may return a cost explicitly reported by its provider. */
   readReportedCost?: (providerMetadata: unknown) => ReportedCost | null;
 }
@@ -184,15 +222,40 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
   const started = performance.now();
   const timestamp = new Date().toISOString();
   const runId = randomUUID();
+  const conversationId = runId;
+  let traceFault = false;
+  const safeTrace = <T>(call: () => T): T | undefined => {
+    try {
+      return call();
+    } catch {
+      traceFault = true;
+      return undefined;
+    }
+  };
+  const trace = safeTrace(() =>
+    options.telemetry?.startRun({
+      runId,
+      conversationId,
+      provider,
+      modelId: model.modelId,
+      fixture,
+      harnessVersion: harnessPackage.version,
+      actionBudget: state.maxSteps,
+      tokenBudget,
+    }),
+  );
   const gameEvents: GameEvent[] = [];
   const toolCalls: ToolCallRecord[] = [];
   const executionEvents: ExecutionEvent[] = [];
   const costs: (ReportedCost | null)[] = [];
   let usage: TokenUsage = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
   let modelCalls = 0;
+  let cachedInputTokens: number | null = 0;
   let reason: TerminationReason = 'model_turn_limit';
   // The model only receives this history of local observations and normalized feedback.
-  const history: unknown[] = [{ observation: observe(state) }];
+  const observation = observe(state);
+  const history: unknown[] = [{ observation }];
+  const diagnostics = new Diagnostics(observation);
 
   for (let turn = 1; turn <= maxModelTurns; turn++) {
     const remainingMs = timeoutMs - (performance.now() - started);
@@ -214,6 +277,15 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
       512,
       tokenBudget - (usage.totalTokens ?? 0),
     );
+    const prompt = JSON.stringify(history);
+    const promptBytes =
+      Buffer.byteLength(instructions) + Buffer.byteLength(prompt);
+    const endModel = safeTrace(() =>
+      trace?.startModel(turn, maxOutputTokens, {
+        system: instructions,
+        user: prompt,
+      }),
+    );
     const callStarted = performance.now();
     modelCalls++;
     executionEvents.push({ type: 'model_started', turn, maxOutputTokens });
@@ -223,7 +295,7 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
         generateText({
           model,
           system: instructions,
-          prompt: JSON.stringify(history),
+          prompt,
           tools: dungeonTools,
           toolChoice: 'auto',
           maxOutputTokens,
@@ -232,21 +304,36 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
         }),
         deadline,
       ]);
-    } catch {
+    } catch (error) {
       reason = controller.signal.aborted ? 'timeout' : 'provider_error';
       usage = { ...unknownUsage };
+      cachedInputTokens = null;
       costs.push(null);
+      const durationMs = performance.now() - callStarted;
+      const providerStatus = APICallError.isInstance(error)
+        ? error.statusCode
+        : undefined;
+      diagnostics.recordModel(turn, promptBytes, null);
+      safeTrace(() =>
+        endModel?.({
+          durationMs,
+          error: reason === 'timeout' ? 'timeout' : 'provider_error',
+          providerStatus,
+        }),
+      );
       executionEvents.push({
         type: 'model_interrupted',
         turn,
         reason,
-        durationMs: performance.now() - callStarted,
+        durationMs,
+        ...(providerStatus === undefined ? {} : { providerStatus }),
       });
       break;
     } finally {
       clearTimeout(timer);
     }
 
+    const durationMs = performance.now() - callStarted;
     const measured = getUsage(options.readReportedUsage, response.usage);
     usage = {
       inputTokens: add(usage.inputTokens, measured.inputTokens),
@@ -258,12 +345,59 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
       response.providerMetadata,
     );
     costs.push(reportedCost);
+    let cached: number | null;
+    try {
+      cached = count(
+        options.readCachedInputTokens
+          ? options.readCachedInputTokens(response.usage.raw)
+          : response.usage.inputTokenDetails.cacheReadTokens,
+      );
+    } catch {
+      cached = null;
+    }
+    cachedInputTokens = add(cachedInputTokens, cached);
+    diagnostics.recordModel(turn, promptBytes, measured.inputTokens);
+    const requests = response.toolCalls.map((request, index) => {
+      const name = isToolName(request.toolName) ? request.toolName : null;
+      const action = request.invalid
+        ? null
+        : parseTool(request.toolName, request.input);
+      const reported: TraceToolRequest = {
+        id: `${turn}-${index + 1}`,
+        name: name ?? 'unknown_tool',
+        arguments: action
+          ? 'direction' in action && action.direction
+            ? { direction: action.direction }
+            : {}
+          : null,
+      };
+      return { request, name, action, reported };
+    });
+    const finishReason = response.finishReason;
+    const responseModel = response.response.modelId;
+    safeTrace(() =>
+      endModel?.({
+        durationMs,
+        responseModel,
+        finishReason,
+        ...(finishReason === 'error'
+          ? { error: 'provider_error' as const }
+          : {}),
+        ...measured,
+        cachedInputTokens: cached,
+        reportedCost,
+        toolRequests: requests.map(({ reported }) => reported),
+      }),
+    );
     executionEvents.push({
       type: 'model_finished',
       turn,
       usage: measured,
       reportedCost,
-      durationMs: performance.now() - callStarted,
+      durationMs,
+      cachedInputTokens: cached,
+      finishReason,
+      responseModel,
     });
 
     const limit =
@@ -275,43 +409,67 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
             ? 'token_budget'
             : null;
 
-    for (const request of response.toolCalls) {
-      const name = isToolName(request.toolName) ? request.toolName : null;
-      const action = request.invalid
-        ? null
-        : parseTool(request.toolName, request.input);
-      const executed = limit === null && state.status === 'playing';
+    for (const { request, name, action, reported } of requests) {
+      const endTool = safeTrace(() => trace?.startTool(turn, reported));
+      const toolStarted = performance.now();
       const call: ToolCallRecord = {
         turn,
         id: request.toolCallId,
         name,
         action,
-        executed,
+        executed: false,
         outcome: 'skipped',
+        traceCallId: reported.id,
+        durationMs: 0,
+        actionIndex: null,
+        remainingActions: state.maxSteps - state.steps,
       };
-      if (executed) {
-        const transition = step(state, action);
-        state = transition.state;
-        gameEvents.push(...transition.events);
-        const error = transition.events.find(
-          (event) => event.type === 'invalid_action',
-        );
-        call.outcome = !action
-          ? 'invalid_tool'
-          : error
-            ? 'invalid_action'
-            : 'ok';
-        history.push({
-          action,
-          feedback: !action
-            ? 'Invalid tool or arguments. Use a listed tool with valid arguments.'
-            : (error?.reason ?? 'ok'),
-          observation: transition.observation,
-        });
+      if (limit === null && state.status === 'playing') {
+        try {
+          const transition = step(state, action);
+          state = transition.state;
+          gameEvents.push(...transition.events);
+          const error = transition.events.find(
+            (event) => event.type === 'invalid_action',
+          );
+          call.executed = true;
+          call.actionIndex = state.steps;
+          call.remainingActions = state.maxSteps - state.steps;
+          call.outcome = !action
+            ? 'invalid_tool'
+            : error
+              ? 'invalid_action'
+              : 'ok';
+          if (error) call.reason = error.reason;
+          history.push({
+            action,
+            feedback: !action
+              ? 'Invalid tool or arguments. Use a listed tool with valid arguments.'
+              : (error?.reason ?? 'ok'),
+            observation: transition.observation,
+          });
+          diagnostics.recordTool(action, call.outcome, transition.observation);
+        } catch {
+          call.outcome = 'infrastructure_error';
+          call.reason = 'Tool execution failed';
+          reason = 'tool_error';
+        }
       }
+      call.durationMs = performance.now() - toolStarted;
+      safeTrace(() =>
+        endTool?.({
+          durationMs: call.durationMs,
+          outcome: call.outcome,
+          actionIndex: call.actionIndex,
+          remainingActions: call.remainingActions,
+          reason: call.reason,
+        }),
+      );
       toolCalls.push(call);
       executionEvents.push({ type: 'tool_call', call });
+      if (reason === 'tool_error') break;
     }
+    if (reason === 'tool_error') break;
 
     if (limit) {
       reason = limit;
@@ -342,10 +500,33 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
         }
       : null;
   executionEvents.push({ type: 'terminated', reason });
+  const durationMs = performance.now() - started;
+  const escaped = state.status === 'won';
+  const summary = safeTrace(() =>
+    trace?.finish({
+      durationMs,
+      terminationReason: reason,
+      escaped,
+      steps: state.steps,
+    }),
+  );
+  const telemetry: RunRecord['telemetry'] = {
+    status: traceFault
+      ? 'error'
+      : (summary?.status ?? options.initialTelemetryStatus ?? 'disabled'),
+    traceId: summary?.traceId ?? null,
+    flushStatus: 'not_attempted',
+  };
   return {
     schemaVersion: 1,
     runId,
     timestamp,
+    harnessVersion: harnessPackage.version,
+    conversationId,
+    telemetry,
+    diagnostics: diagnostics.result(usage, escaped),
+    cachedInputTokens: modelCalls ? cachedInputTokens : null,
+    costSource: reportedCost ? 'provider' : null,
     engineVersion,
     fixture,
     seed,
@@ -365,6 +546,6 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
       health: state.health,
     },
     terminationReason: reason,
-    durationMs: performance.now() - started,
+    durationMs,
   };
 }

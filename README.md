@@ -27,13 +27,14 @@ Use `pnpm install --frozen-lockfile` to install the versions recorded in the loc
 
 ## Workspace
 
-| Location                                                      | Role                                                                                                       |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `packages/dungeon-engine`                                     | Pure game rules, fixed fixtures, observation types, and a reference solver under the `/solver` entry point |
-| `packages/agent-harness`                                      | Provider-independent model loop, usage accounting, run records, and offline replay                         |
-| `apps/cli`                                                    | Scripted terminal demo                                                                                     |
-| `packages/benchmark`, `packages/telemetry`, `packages/shared` | Reserved packages for experiment orchestration, observability, and shared contracts                        |
-| `apps/api`, `apps/web`                                        | Reserved applications for serving runs and presenting them                                                 |
+| Location                                | Role                                                                                                       |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `packages/dungeon-engine`               | Pure game rules, fixed fixtures, observation types, and a reference solver under the `/solver` entry point |
+| `packages/agent-harness`                | Provider-independent model loop, usage accounting, run records, and offline replay                         |
+| `apps/cli`                              | Scripted demo, autonomous runs, and replay                                                                 |
+| `packages/telemetry`                    | Optional Sentry Agent Tracing and Conversations integration                                                |
+| `packages/benchmark`, `packages/shared` | Reserved packages for experiment orchestration and shared contracts                                        |
+| `apps/api`, `apps/web`                  | Reserved applications for serving runs and presenting them                                                 |
 
 See [architecture](docs/architecture.md), [benchmark design](docs/benchmark-design.md), and [engineering conventions](AGENTS.md).
 
@@ -58,6 +59,10 @@ The run sends the starting observation, then asks the model to choose tools unti
 
 Replay takes the recorded actions and runs them against the recorded fixture, seed, and engine version. It checks the regenerated events and final result against the record and makes zero model calls.
 
+## Sentry Agent Tracing
+
+Set `SENTRY_DSN` and `SENTRY_TRACES_SAMPLE_RATE=1.0` to trace a controlled run. The CLI prints the same trace and conversation IDs saved in the run file. Tracing is optional, and conversation content capture is off by default. See [observability setup and verification](docs/observability.md).
+
 ## Model boundary
 
 The model sees the six dungeon tools, local observations, and normalized action feedback. The engine state, map, seed, fixture layout, solver, runner metadata, and undiscovered traps stay on the runner side. The CLI stores run JSON in a local artifact that includes the seed and ordered game events. Treat it as trusted data. The API key is used to authenticate to OpenAI and kept out of the record.
@@ -66,5 +71,5 @@ The model sees the six dungeon tools, local observations, and normalized action 
 
 - The CLI supports OpenAI Chat Completions. Replay is deterministic for a recorded action sequence and engine version. Real model choices can vary between runs.
 - Token accounting uses reported counts. Any aggregate that includes an unknown count is JSON `null`. The provider reports input usage after a request, so one request can reach or exceed the total budget. The harness caps requested output, then stops before applying tool calls from a response that reaches the budget or has an unknown total.
-- The OpenAI adapter records cost as `null` because this endpoint reports token counts without a per-response price. DungeonBench makes no cost estimates.
+- The OpenAI adapter records cost as `null` because this endpoint reports token counts without a per-response price. DungeonBench makes no cost estimates in its artifacts. Sentry can calculate separate dashboard estimates from reported usage.
 - The model receives the accumulated observations and normalized feedback at each turn, so input usage grows over a run. All six tools share the engine's action budget. Calls in one response are processed in order, with any calls after game termination recorded as skipped.
