@@ -1,0 +1,25 @@
+# Architecture
+
+The dungeon engine is a pure TypeScript package. The CLI depends on the engine and supplies a fixed script. The other workspace projects reserve boundaries for later phases.
+
+## Engine API
+
+- `createGame(fixture, seed)` builds the initial state from a fixed layout and seeded trap placement.
+- `observe(state)` projects the initial agent view. After a tool call, use the observation returned by `step` for the action-specific view.
+- `step(state, input)` validates the input and returns the next state, observation, and structured events. Engine outputs are immutable and JSON compatible. Transitions share frozen parts of previous states.
+- `@dungeonbench/dungeon-engine/solver` exposes the trusted reference search. Import it from tests and fixture validation only.
+
+Coordinates start at zero in the upper left. East increases `x` and south increases `y`. The engine stores tiles in row-major order. Keys, traps, and door changes are represented by cell indices. The engine tracks position, health, inventory, action count, and terminal status.
+
+The event stream records a normalized action followed by its effects and any terminal event. A malformed input is represented by a null action and a stable error. A call after a terminal state emits an error but records no action. A future replay can reconstruct state from the engine version, fixture, seed, and action records. Phase 1 emits the events in memory.
+
+## Integration boundaries
+
+| Component        | Boundary                                                                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent harness    | Accept model tool calls and return observations with explicit local feedback when needed. Keep the seed, fixture ID, full state, and solver on the trusted side. |
+| Benchmark runner | Select comparable cases, apply limits, and record outcomes and measured token usage.                                                                             |
+| Telemetry        | Subscribe to run and engine events and correlate them with model and tool calls.                                                                                 |
+| API and web      | Stream and render run data for viewers. The engine remains the source of game rules.                                                                             |
+
+The typed observation is a data contract. The future harness is responsible for enforcing it at the tool boundary. Full state and event records are intended for the trusted runner and may contain information an agent should not receive.
