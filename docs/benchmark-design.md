@@ -1,6 +1,6 @@
 # Benchmark design
 
-A run is defined by the engine version, fixture ID, and seed. Numeric and string seeds with the same string representation are equivalent. The seed controls which candidate cells contain traps. Layout, spawn, and budgets are fixed by fixture. The same run definition and action sequence reproduce the same states, observations, and event order.
+A run is defined by the engine version, fixture ID, and seed. Numeric and string seeds with the same string representation are equivalent. The seed controls which candidate cells contain traps. Topology, spawn, and default action budget are fixed by fixture. A benchmark manifest may explicitly set the action budget. The same run definition and action sequence reproduce the same states, observations, and event order.
 
 ## Phase 1 fixtures
 
@@ -27,6 +27,15 @@ Every call in a live run consumes an action, including information requests and 
 
 All observations report position, health, remaining actions, status, and visible tiles. Loose keys are visible on those tiles. Inspection reveals trap status only for the chosen local tile, and inventory count is returned only by `check_inventory`. The observation omits map dimensions, seed, fixture ID, and history. An agent can infer geometry from what it has already explored.
 
-## Evaluation in later phases
+## Phase 4 branching layouts
+
+| Fixture      | Default action budget | Health | Design                                                                                |
+| ------------ | --------------------: | -----: | ------------------------------------------------------------------------------------- |
+| `fork-v1`    |                    40 |      2 | A key detour, a locked crossing, side branches, and two candidate trap locations      |
+| `gallery-v1` |                    48 |      2 | Three connected sections, two keys and doors, loops, and two candidate trap locations |
+
+The solver verifies both trap placements for each added layout. The fixture identifiers pin topology and candidate positions. Legacy replays keep their original maps and fixture budgets. See [benchmark methodology](benchmark-methodology.md).
+
+## Evaluation
 
 Compare agents on the same versioned cases with the same tool schema and budgets. Record escape status, terminal cause, tool calls, valid moves, errors, latency, and measured provider usage. Keep token and action counts distinct. Difficulty labels are design categories until they can be calibrated with real runs. The scripted demo and solver are environment checks and do not produce model benchmark results.

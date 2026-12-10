@@ -1,8 +1,9 @@
-export { runDungeon } from './run.js';
+export { runDungeon, engineVersion, harnessVersion } from './run.js';
 export type {
   ExecutionEvent,
   ReportedCost,
   RunConfig,
+  RunOptions,
   RunRecord,
   TerminationReason,
   TokenUsage,

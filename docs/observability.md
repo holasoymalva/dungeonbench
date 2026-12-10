@@ -67,3 +67,7 @@ These remote checks require access to a real model and Sentry project. Local tes
 - `flushStatus=flushed` means the SDK finished its flush within two seconds. It does not prove dashboard ingestion. If the trace is missing, check the DSN, project, environment, time range, and network access. `incomplete` means flushing failed or timed out.
 - A model provider failure still produces a local run artifact when the run reached the harness. Check the provider status on the model span if available. An unset OpenAI key prevents a run from starting.
 - Empty transcript content is expected with capture off. Conversation metadata remains available on the spans, and oversized content is omitted.
+
+## Benchmark correlation
+
+Filter AI spans by `dungeonbench.experiment_id`, `dungeonbench.harness_version`, `dungeonbench.fixture`, and `gen_ai.request.model`. On agent spans, `dungeonbench.result` and `dungeonbench.termination_reason` distinguish wins, losses, and stops. Reports list representative trace and conversation IDs by termination reason. The benchmark CLI flushes once for the batch, so individual trial artifacts keep `flushStatus=not_attempted`. Read the batch flush status in the terminal, then check remote ingestion separately.

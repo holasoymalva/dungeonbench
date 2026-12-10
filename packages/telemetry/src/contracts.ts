@@ -10,6 +10,7 @@ export interface TraceRunInput {
   modelId: string;
   harnessVersion: string;
   fixture: string;
+  experimentId?: string;
   actionBudget: number;
   tokenBudget: number;
 }

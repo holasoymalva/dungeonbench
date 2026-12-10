@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import {
   createGame,
   fixtureIds,
+  legacyFixtureIds,
   step,
   type GameEvent,
 } from '@dungeonbench/dungeon-engine';
@@ -13,6 +14,9 @@ const replaySchema = z.object({
   engineVersion: z.string(),
   fixture: z.enum(fixtureIds),
   seed: z.string(),
+  configuration: z
+    .object({ actionBudget: z.number().int().positive().optional() })
+    .optional(),
   gameEvents: z.array(z.object({ type: z.string() }).passthrough()),
   result: z.object({
     status: z.enum(['won', 'failed', 'stopped']),
@@ -25,10 +29,18 @@ export function replayRun(input: unknown) {
   const parsed = replaySchema.safeParse(input);
   if (!parsed.success) throw new Error('Invalid run file');
   const run = parsed.data;
-  if (run.engineVersion !== engineVersion)
+  const legacy =
+    run.engineVersion === '0.1.0' &&
+    legacyFixtureIds.some((id) => id === run.fixture) &&
+    run.configuration?.actionBudget === undefined;
+  if (run.engineVersion !== engineVersion && !legacy)
     throw new Error(`Replay requires engine version ${run.engineVersion}`);
 
-  let state = createGame(run.fixture, run.seed);
+  let state = createGame(
+    run.fixture,
+    run.seed,
+    run.configuration?.actionBudget,
+  );
   const events: GameEvent[] = [];
   for (const event of run.gameEvents) {
     if (event.type !== 'action') continue;

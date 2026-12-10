@@ -2,7 +2,7 @@
 
 **Every decision costs tokens.**
 
-DungeonBench is a reproducible benchmark for autonomous agents navigating a dungeon under a limited budget. DungeonBench ships a deterministic TypeScript environment, a scripted terminal demo, and an autonomous agent CLI. The scripted demo and replay run locally without API keys.
+DungeonBench is a reproducible benchmark for autonomous agents navigating a dungeon under a limited budget. DungeonBench ships a deterministic TypeScript environment, a scripted terminal demo, and an autonomous agent CLI with an experiment runner. The scripted demo and replay run locally without API keys.
 
 ## Quick start
 
@@ -27,20 +27,29 @@ Use `pnpm install --frozen-lockfile` to install the versions recorded in the loc
 
 ## Workspace
 
-| Location                                | Role                                                                                                       |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `packages/dungeon-engine`               | Pure game rules, fixed fixtures, observation types, and a reference solver under the `/solver` entry point |
-| `packages/agent-harness`                | Provider-independent model loop, usage accounting, run records, and offline replay                         |
-| `apps/cli`                              | Scripted demo, autonomous runs, and replay                                                                 |
-| `packages/telemetry`                    | Optional Sentry Agent Tracing and Conversations integration                                                |
-| `packages/benchmark`, `packages/shared` | Reserved packages for experiment orchestration and shared contracts                                        |
-| `apps/api`, `apps/web`                  | Reserved applications for serving runs and presenting them                                                 |
+| Location                  | Role                                                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `packages/dungeon-engine` | Pure game rules, fixed fixtures, observation types, and a reference solver under the `/solver` entry point |
+| `packages/agent-harness`  | Provider-independent model loop, usage accounting, run records, and offline replay                         |
+| `apps/cli`                | Scripted demo, autonomous runs, and replay                                                                 |
+| `packages/telemetry`      | Optional Sentry Agent Tracing and Conversations integration                                                |
+| `packages/benchmark`      | Experiment planning, scheduling, and reporting                                                             |
+| `packages/shared`         | Reserved for shared contracts                                                                              |
+| `apps/api`, `apps/web`    | Reserved applications for serving runs and presenting them                                                 |
 
 See [architecture](docs/architecture.md), [benchmark design](docs/benchmark-design.md), and [engineering conventions](AGENTS.md).
 
-## Autonomous gameplay with OpenAI
+## Autonomous gameplay
 
-Set `OPENAI_API_KEY` in your shell, or copy `.env.example` to `.env` and set it there. The shell variable takes precedence. Use an OpenAI project with access to a tool-calling Chat Completions model. The example uses [GPT-4.1 mini](https://platform.openai.com/docs/models/gpt-4.1-mini).
+Set the relevant credential in the shell or copy `.env.example` to `.env`. Shell variables take precedence.
+
+| Model prefix | Credential                     |
+| ------------ | ------------------------------ |
+| `openai/`    | `OPENAI_API_KEY`               |
+| `anthropic/` | `ANTHROPIC_API_KEY`            |
+| `google/`    | `GOOGLE_GENERATIVE_AI_API_KEY` |
+
+Use a tool-capable model available to your account. The example uses [GPT-4.1 mini](https://platform.openai.com/docs/models/gpt-4.1-mini).
 
 ```sh
 pnpm install
@@ -59,17 +68,28 @@ The run sends the starting observation, then asks the model to choose tools unti
 
 Replay takes the recorded actions and runs them against the recorded fixture, seed, and engine version. It checks the regenerated events and final result against the record and makes zero model calls.
 
+## Benchmark experiments
+
+Preview the frozen work before making provider requests.
+
+```sh
+pnpm build
+pnpm dungeonbench benchmark --config experiments/baseline.json --dry-run
+```
+
+With credentials configured, run the smaller `experiments/smoke.json` first. Running the same command again resumes saved work. Generate a report with `pnpm dungeonbench report --experiment runs/experiments/smoke`. See [experiment setup](docs/experiments.md) and [benchmark methodology](docs/benchmark-methodology.md).
+
 ## Sentry Agent Tracing
 
 Set `SENTRY_DSN` and `SENTRY_TRACES_SAMPLE_RATE=1.0` to trace a controlled run. The CLI prints the same trace and conversation IDs saved in the run file. Tracing is optional, and conversation content capture is off by default. See [observability setup and verification](docs/observability.md).
 
 ## Model boundary
 
-The model sees the six dungeon tools, local observations, and normalized action feedback. The engine state, map, seed, fixture layout, solver, runner metadata, and undiscovered traps stay on the runner side. The CLI stores run JSON in a local artifact that includes the seed and ordered game events. Treat it as trusted data. The API key is used to authenticate to OpenAI and kept out of the record.
+The model sees the six dungeon tools, local observations, and normalized action feedback. The engine state, map, seed, fixture layout, solver, runner metadata, and undiscovered traps stay on the runner side. The CLI stores run JSON in a local artifact that includes the seed and ordered game events. Treat it as trusted data. Provider credentials are used for authentication. They stay out of prompts, artifacts, and telemetry.
 
 ## Known limitations
 
-- The CLI supports OpenAI Chat Completions. Replay is deterministic for a recorded action sequence and engine version. Real model choices can vary between runs.
+- Replay is deterministic for a recorded action sequence and engine version. Real model choices can vary between runs.
 - Token accounting uses reported counts. Any aggregate that includes an unknown count is JSON `null`. The provider reports input usage after a request, so one request can reach or exceed the total budget. The harness caps requested output, then stops before applying tool calls from a response that reaches the budget or has an unknown total.
-- The OpenAI adapter records cost as `null` because this endpoint reports token counts without a per-response price. DungeonBench makes no cost estimates in its artifacts. Sentry can calculate separate dashboard estimates from reported usage.
+- The three direct adapters record cost as `null` when their endpoints report usage without a per-response price. DungeonBench makes no cost estimates in its artifacts. Sentry can calculate separate dashboard estimates from reported usage.
 - The model receives the accumulated observations and normalized feedback at each turn, so input usage grows over a run. All six tools share the engine's action budget. Calls in one response are processed in order, with any calls after game termination recorded as skipped.

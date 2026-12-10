@@ -24,11 +24,13 @@ import { Diagnostics } from './diagnostics.js';
 import { dungeonTools, isToolName, parseTool, type ToolName } from './tools.js';
 
 export const engineVersion = enginePackage.version;
+export const harnessVersion = harnessPackage.version;
 
 export interface RunConfig {
   maxModelTurns: number;
   tokenBudget: number;
   timeoutMs: number;
+  actionBudget?: number;
 }
 
 export interface TokenUsage {
@@ -84,6 +86,7 @@ export type ExecutionEvent =
       cachedInputTokens: number | null;
       finishReason: string;
       responseModel: string;
+      providerUsage?: Record<string, number>;
     }
   | {
       type: 'model_interrupted';
@@ -129,13 +132,17 @@ export interface RunRecord {
   durationMs: number;
 }
 
-interface RunOptions {
+export interface RunOptions {
   model: Exclude<LanguageModel, string>;
   provider: string;
   fixture: FixtureId;
   seed: string;
   configuration: RunConfig;
   telemetry?: RunTelemetry;
+  experimentId?: string;
+  readProviderUsage?: (
+    raw: LanguageModelUsage['raw'],
+  ) => Record<string, number>;
   initialTelemetryStatus?: 'disabled' | 'error';
   /** An adapter may read provider usage before SDK normalization changes missing fields. */
   readReportedUsage?: (raw: LanguageModelUsage['raw']) => TokenUsage;
@@ -218,7 +225,7 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
     );
   }
 
-  let state = createGame(fixture, seed);
+  let state = createGame(fixture, seed, configuration.actionBudget);
   const started = performance.now();
   const timestamp = new Date().toISOString();
   const runId = randomUUID();
@@ -239,7 +246,8 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
       provider,
       modelId: model.modelId,
       fixture,
-      harnessVersion: harnessPackage.version,
+      harnessVersion,
+      ...(options.experimentId ? { experimentId: options.experimentId } : {}),
       actionBudget: state.maxSteps,
       tokenBudget,
     }),
@@ -373,6 +381,12 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
       };
       return { request, name, action, reported };
     });
+    let providerUsage: Record<string, number> | undefined;
+    try {
+      providerUsage = options.readProviderUsage?.(response.usage.raw);
+    } catch {
+      /* Normalized usage is still recorded. */
+    }
     const finishReason = response.finishReason;
     const responseModel = response.response.modelId;
     safeTrace(() =>
@@ -391,6 +405,7 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
     );
     executionEvents.push({
       type: 'model_finished',
+      ...(providerUsage ? { providerUsage } : {}),
       turn,
       usage: measured,
       reportedCost,

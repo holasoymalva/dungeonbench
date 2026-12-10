@@ -1,7 +1,7 @@
 export type Direction = 'north' | 'south' | 'east' | 'west';
 export type Tile = 'wall' | 'floor' | 'door' | 'exit';
 export type GameStatus = 'playing' | 'won' | 'failed';
-export type FixtureId = 'easy' | 'medium' | 'hard';
+export type FixtureId = 'easy' | 'medium' | 'hard' | 'fork-v1' | 'gallery-v1';
 
 export interface Position {
   readonly x: number;

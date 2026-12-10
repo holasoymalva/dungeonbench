@@ -262,7 +262,13 @@ describe('terminal states and fixture solvability', () => {
         const state = createGame(fixture, seed);
         variants.set(state.map.traps.join(','), state);
       }
-      const expectedVariants = { easy: 1, medium: 2, hard: 3 };
+      const expectedVariants = {
+        easy: 1,
+        medium: 2,
+        hard: 3,
+        'fork-v1': 2,
+        'gallery-v1': 2,
+      };
       expect(variants.size).toBe(expectedVariants[fixture]);
       for (const state of variants.values()) {
         const path = solve(state);

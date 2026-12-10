@@ -1,16 +1,23 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { createOpenAI } from '@ai-sdk/openai';
 import { replayRun, runDungeon } from '@dungeonbench/agent-harness';
 import { fixtureIds, type FixtureId } from '@dungeonbench/dungeon-engine';
 
 import { configureTelemetry } from '@dungeonbench/telemetry';
+import {
+  planExperiment,
+  runExperiment,
+  writeReport,
+} from '@dungeonbench/benchmark';
+import { createRunnerModel, parseModel } from './providers.js';
 
 const help = `Usage:
-  pnpm dungeonbench run --model openai/<model> --fixture <easy|medium|hard> --seed <seed>
+  pnpm dungeonbench run --model <provider>/<model> --fixture <fixture> --seed <seed>
     [--max-model-turns 24] [--token-budget 30000] [--timeout-ms 120000] [--out <file>]
-  pnpm dungeonbench replay <run-file>`;
+  pnpm dungeonbench replay <run-file>
+  pnpm dungeonbench benchmark --config <manifest.json> [--dry-run] [--out <directory>]
+  pnpm dungeonbench report --experiment <directory>`;
 
 function positiveInteger(value: string, flag: string): number {
   const number = Number(value);
@@ -18,6 +25,119 @@ function positiveInteger(value: string, flag: string): number {
     throw new Error(`--${flag} must be a positive integer`);
   }
   return number;
+}
+
+async function benchmark(args: string[]) {
+  const { values } = parseArgs({
+    args,
+    options: {
+      config: { type: 'string' },
+      'dry-run': { type: 'boolean' },
+      out: { type: 'string' },
+    },
+  });
+  if (!values.config) throw new Error('Provide --config <manifest.json>');
+  const plan = planExperiment(
+    JSON.parse(await readFile(values.config, 'utf8')),
+  );
+  const { manifest } = plan;
+  const directory = resolve(
+    values.out ?? `runs/experiments/${manifest.experimentId}`,
+  );
+  if (values['dry-run']) {
+    console.log(
+      JSON.stringify(
+        {
+          experimentId: manifest.experimentId,
+          directory,
+          providers: manifest.models,
+          trials: plan.cases.length,
+          distinctLayouts: plan.distinctLayouts,
+          concurrency: manifest.concurrency,
+          maxProviderRequests: plan.maxProviderRequests,
+          estimatedUsdForPlan: plan.estimatedUsdForPlan,
+          estimatedSpendingLimitUsd: manifest.estimatedSpendingLimitUsd ?? null,
+          cases: plan.cases.map(
+            ({
+              caseId,
+              fixture,
+              seed,
+              layoutHash,
+              provider,
+              modelId,
+              repetition,
+            }) => ({
+              caseId,
+              fixture,
+              seed,
+              layoutHash,
+              provider,
+              modelId,
+              repetition,
+            }),
+          ),
+        },
+        null,
+        2,
+      ),
+    );
+    return;
+  }
+  const models = new Map(
+    manifest.models.map((spec) => [
+      `${spec.provider}/${spec.modelId}`,
+      createRunnerModel(spec),
+    ]),
+  );
+  const telemetry = configureTelemetry();
+  const controller = new AbortController();
+  let interruptedSignal: 'SIGINT' | 'SIGTERM' | undefined;
+  function stop(signal: 'SIGINT' | 'SIGTERM') {
+    if (controller.signal.aborted) return;
+    interruptedSignal = signal;
+    console.error(
+      'Stopping new trials. Waiting for active trials to save their artifacts.',
+    );
+    controller.abort();
+  }
+  const int = () => stop('SIGINT');
+  const term = () => stop('SIGTERM');
+  process.on('SIGINT', int);
+  process.on('SIGTERM', term);
+  try {
+    const result = await runExperiment({
+      directory,
+      manifest,
+      source: 'provider',
+      signal: controller.signal,
+      onProgress: ({ completed, total, run }) =>
+        console.error(
+          run
+            ? `[${completed}/${total}] ${run.provider}/${run.modelId} ${run.fixture} ${run.terminationReason}`
+            : `[${completed}/${total}] completed trials in ${directory}`,
+        ),
+      execute: (trial) =>
+        runDungeon({
+          ...models.get(`${trial.provider}/${trial.modelId}`)!,
+          fixture: trial.fixture,
+          seed: trial.seed,
+          configuration: manifest.budgets,
+          experimentId: manifest.experimentId,
+          ...(telemetry.telemetry ? { telemetry: telemetry.telemetry } : {}),
+          initialTelemetryStatus: telemetry.initialStatus,
+        }),
+    });
+    console.log(JSON.stringify({ ...result, directory }));
+    if (result.status === 'estimated_limit') process.exitCode = 1;
+  } finally {
+    const flushStatus = await telemetry.flush();
+    if (flushStatus !== 'not_attempted')
+      console.error(`Sentry batch flush: ${flushStatus}`);
+    process.off('SIGINT', int);
+    process.off('SIGTERM', term);
+    if (interruptedSignal)
+      process.exitCode = interruptedSignal === 'SIGINT' ? 130 : 143;
+  }
 }
 
 async function main(args: string[]) {
@@ -36,6 +156,17 @@ async function main(args: string[]) {
     console.log(JSON.stringify(result));
     return;
   }
+  if (command === 'benchmark') return benchmark(rest);
+  if (command === 'report') {
+    const { values } = parseArgs({
+      args: rest,
+      options: { experiment: { type: 'string' } },
+    });
+    if (!values.experiment) throw new Error('Provide --experiment <directory>');
+    const report = await writeReport(resolve(values.experiment));
+    console.log(`Reports: ${report.directory}`);
+    return;
+  }
   if (command !== 'run') throw new Error(help);
 
   const { values } = parseArgs({
@@ -50,12 +181,12 @@ async function main(args: string[]) {
       out: { type: 'string' },
     },
   });
-  const modelId = /^openai\/([^/\s]+)$/.exec(values.model ?? '')?.[1];
-  if (!modelId) throw new Error('Use --model openai/<model>');
+  const spec = parseModel(values.model ?? '');
   const fixture = fixtureIds.find(
     (id): id is FixtureId => id === values.fixture,
   );
-  if (!fixture) throw new Error('Use --fixture easy, medium, or hard');
+  if (!fixture)
+    throw new Error(`Use --fixture with one of: ${fixtureIds.join(', ')}`);
   if (!values.seed) throw new Error('Use --seed <seed>');
   const configuration = {
     maxModelTurns: positiveInteger(
@@ -66,37 +197,18 @@ async function main(args: string[]) {
     timeoutMs: positiveInteger(values['timeout-ms'], 'timeout-ms'),
   };
 
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!apiKey)
-    throw new Error('Set OPENAI_API_KEY in the shell or repository .env');
-  const openai = createOpenAI({ apiKey });
-  const tokenCount = (value: unknown) =>
-    typeof value === 'number' ? value : null;
+  const model = createRunnerModel(spec);
   const telemetry = configureTelemetry();
   let run;
   let flushStatus: Awaited<ReturnType<typeof telemetry.flush>>;
   try {
     run = await runDungeon({
-      model: openai.chat(modelId),
-      provider: 'openai',
+      ...model,
       fixture,
       seed: values.seed,
       configuration,
       ...(telemetry.telemetry ? { telemetry: telemetry.telemetry } : {}),
       initialTelemetryStatus: telemetry.initialStatus,
-      readCachedInputTokens: (raw) => {
-        const details = raw?.prompt_tokens_details;
-        return details &&
-          typeof details === 'object' &&
-          'cached_tokens' in details
-          ? tokenCount(details.cached_tokens)
-          : null;
-      },
-      readReportedUsage: (raw) => ({
-        inputTokens: tokenCount(raw?.prompt_tokens),
-        outputTokens: tokenCount(raw?.completion_tokens),
-        totalTokens: tokenCount(raw?.total_tokens),
-      }),
     });
   } finally {
     flushStatus = await telemetry.flush();

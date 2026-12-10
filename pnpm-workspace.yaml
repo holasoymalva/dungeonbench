@@ -8,3 +8,4 @@ minimumReleaseAgeExclude:
   - '@sentry/opentelemetry@11.26.0'
   - '@sentry/server-runtime-injection@11.26.0'
   - '@sentry/server-utils@11.26.0'
+  - '@ai-sdk/google@4.0.138'

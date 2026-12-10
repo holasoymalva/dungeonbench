@@ -80,9 +80,12 @@ export function configureTelemetry(
 
   const inputs = env.SENTRY_CAPTURE_PROMPTS === 'true';
   const outputs = env.SENTRY_CAPTURE_RESPONSES === 'true';
-  const secrets = [env.OPENAI_API_KEY?.trim(), dsn].filter(
-    (value): value is string => Boolean(value),
-  );
+  const secrets = [
+    env.OPENAI_API_KEY?.trim(),
+    env.ANTHROPIC_API_KEY?.trim(),
+    env.GOOGLE_GENERATIVE_AI_API_KEY?.trim(),
+    dsn,
+  ].filter((value): value is string => Boolean(value));
   const clean = (text: string) =>
     secrets.reduce(
       (value, secret) => value.replaceAll(secret, '[Filtered]'),
@@ -96,6 +99,11 @@ export function configureTelemetry(
         'gen_ai.provider.name': clean(run.provider),
         'gen_ai.request.model': clean(run.modelId),
         'dungeonbench.run_id': run.runId,
+        'dungeonbench.experiment_id': run.experimentId
+          ? clean(run.experimentId)
+          : undefined,
+        'dungeonbench.harness_version': run.harnessVersion,
+        'dungeonbench.fixture': run.fixture,
       };
       let fault = false;
       function start(
@@ -119,8 +127,6 @@ export function configureTelemetry(
         });
       }
       const root = start('invoke_agent', agentName, null, {
-        'dungeonbench.harness_version': run.harnessVersion,
-        'dungeonbench.fixture': run.fixture,
         'dungeonbench.action_budget': run.actionBudget,
         'dungeonbench.token_budget': run.tokenBudget,
       });
@@ -271,6 +277,11 @@ export function configureTelemetry(
               'dungeonbench.duration_ms': result.durationMs,
               'dungeonbench.termination_reason': result.terminationReason,
               'dungeonbench.escaped': result.escaped,
+              'dungeonbench.result': result.escaped
+                ? 'won'
+                : ['health', 'step_budget'].includes(result.terminationReason)
+                  ? 'failed'
+                  : 'stopped',
               'dungeonbench.steps': result.steps,
             },
             infrastructure ? result.terminationReason : undefined,

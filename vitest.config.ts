@@ -5,6 +5,18 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: /^@dungeonbench\/benchmark$/,
+        replacement: fileURLToPath(
+          new URL('./packages/benchmark/src/index.ts', import.meta.url),
+        ),
+      },
+      {
+        find: /^@dungeonbench\/agent-harness$/,
+        replacement: fileURLToPath(
+          new URL('./packages/agent-harness/src/index.ts', import.meta.url),
+        ),
+      },
+      {
         find: /^@dungeonbench\/telemetry$/,
         replacement: fileURLToPath(
           new URL('./packages/telemetry/src/index.ts', import.meta.url),
@@ -18,5 +30,5 @@ export default defineConfig({
       },
     ],
   },
-  test: { include: ['packages/**/*.test.ts'] },
+  test: { include: ['packages/**/*.test.ts', 'apps/**/*.test.ts'] },
 });

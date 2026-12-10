@@ -1,5 +1,5 @@
 export { createGame, observe, step } from './engine.js';
-export { fixtureIds } from './fixtures.js';
+export { fixtureIds, legacyFixtureIds } from './fixtures.js';
 export type {
   AgentAction,
   Direction,

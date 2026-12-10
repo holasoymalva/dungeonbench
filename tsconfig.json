@@ -6,7 +6,8 @@
     "paths": {
       "@dungeonbench/dungeon-engine": ["packages/dungeon-engine/src/index.ts"],
       "@dungeonbench/agent-harness": ["packages/agent-harness/src/index.ts"],
-      "@dungeonbench/telemetry": ["packages/telemetry/src/index.ts"]
+      "@dungeonbench/telemetry": ["packages/telemetry/src/index.ts"],
+      "@dungeonbench/benchmark": ["packages/benchmark/src/index.ts"]
     }
   },
   "include": ["apps/**/*.ts", "packages/**/*.ts", "vitest.config.ts"]

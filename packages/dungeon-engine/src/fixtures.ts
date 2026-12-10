@@ -42,6 +42,43 @@ export const fixtures: Readonly<Record<FixtureId, FixtureDefinition>> = {
     initialHealth: 3,
     maxSteps: 34,
   },
+  'fork-v1': {
+    id: 'fork-v1',
+    difficulty: 2,
+    initialHealth: 2,
+    maxSteps: 40,
+    trapCount: 1,
+    layout: [
+      '###########',
+      '#S...#...E#',
+      '###.##.####',
+      '#K...D....#',
+      '#.#.##.##.#',
+      '#...^#.^..#',
+      '###########',
+    ],
+  },
+  'gallery-v1': {
+    id: 'gallery-v1',
+    difficulty: 3,
+    initialHealth: 2,
+    maxSteps: 48,
+    trapCount: 1,
+    layout: [
+      '#############',
+      '#S..#K..#..E#',
+      '#.#.#.#.#.#.#',
+      '#K..D...#...#',
+      '#.#.#.#.#.#.#',
+      '#.^.#...D.^.#',
+      '#############',
+    ],
+  },
 };
 
-export const fixtureIds: readonly FixtureId[] = ['easy', 'medium', 'hard'];
+export const legacyFixtureIds = ['easy', 'medium', 'hard'] as const;
+export const fixtureIds: readonly FixtureId[] = [
+  ...legacyFixtureIds,
+  'fork-v1',
+  'gallery-v1',
+];

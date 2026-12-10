@@ -11,6 +11,9 @@
     "@dungeonbench/dungeon-engine": "workspace:*",
     "@dungeonbench/agent-harness": "workspace:*",
     "@ai-sdk/openai": "^4.0.133",
-    "@dungeonbench/telemetry": "workspace:*"
+    "@dungeonbench/telemetry": "workspace:*",
+    "@dungeonbench/benchmark": "workspace:*",
+    "@ai-sdk/anthropic": "4.0.119",
+    "@ai-sdk/google": "4.0.138"
   }
 }

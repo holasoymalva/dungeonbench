@@ -159,9 +159,16 @@ export function observe(state: GameState, action?: AgentAction): Observation {
 export function createGame(
   fixture: FixtureId,
   seed: string | number,
+  actionBudget?: number,
 ): GameState {
   if (!Object.hasOwn(fixtures, fixture)) throw new Error('Unknown fixture');
   const definition = fixtures[fixture];
+  if (
+    actionBudget !== undefined &&
+    (!Number.isSafeInteger(actionBudget) || actionBudget < 1)
+  ) {
+    throw new RangeError('Action budget must be a positive integer');
+  }
   const width = definition.layout[0]?.length ?? 0;
   if (!width || definition.layout.some((row) => row.length !== width))
     throw new Error('Invalid fixture layout');
@@ -209,7 +216,7 @@ export function createGame(
     health: definition.initialHealth,
     inventory: { keys: 0 },
     steps: 0,
-    maxSteps: definition.maxSteps,
+    maxSteps: actionBudget ?? definition.maxSteps,
     status: 'playing',
     openedDoors: [],
     collectedKeys: [],
