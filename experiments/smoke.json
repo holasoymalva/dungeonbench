@@ -1,7 +1,7 @@
 {
   "experimentId": "smoke",
   "engineVersion": "0.2.0",
-  "harnessVersion": "0.3.0",
+  "harnessVersion": "0.4.0",
   "models": [
     {
       "provider": "openai",

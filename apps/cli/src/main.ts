@@ -1,7 +1,11 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { replayRun, runDungeon } from '@dungeonbench/agent-harness';
+import {
+  harnessStrategySchema,
+  replayRun,
+  runDungeon,
+} from '@dungeonbench/agent-harness';
 import { fixtureIds, type FixtureId } from '@dungeonbench/dungeon-engine';
 
 import { configureTelemetry } from '@dungeonbench/telemetry';
@@ -15,6 +19,7 @@ import { createRunnerModel, parseModel } from './providers.js';
 const help = `Usage:
   pnpm dungeonbench run --model <provider>/<model> --fixture <fixture> --seed <seed>
     [--max-model-turns 24] [--token-budget 30000] [--timeout-ms 120000] [--out <file>]
+    [--strategy baseline-v1|optimized-v1] [--show-remaining-model-turns] [--show-remaining-measured-tokens]
   pnpm dungeonbench replay <run-file>
   pnpm dungeonbench benchmark --config <manifest.json> [--dry-run] [--out <directory>]
   pnpm dungeonbench report --experiment <directory>`;
@@ -52,6 +57,8 @@ async function benchmark(args: string[]) {
           directory,
           providers: manifest.models,
           trials: plan.cases.length,
+          variants: manifest.variants,
+          crossModelReference: manifest.crossModelReference,
           distinctLayouts: plan.distinctLayouts,
           concurrency: manifest.concurrency,
           maxProviderRequests: plan.maxProviderRequests,
@@ -66,6 +73,8 @@ async function benchmark(args: string[]) {
               provider,
               modelId,
               repetition,
+              matchId,
+              variant,
             }) => ({
               caseId,
               fixture,
@@ -74,6 +83,8 @@ async function benchmark(args: string[]) {
               provider,
               modelId,
               repetition,
+              matchId,
+              variant,
             }),
           ),
         },
@@ -113,7 +124,7 @@ async function benchmark(args: string[]) {
       onProgress: ({ completed, total, run }) =>
         console.error(
           run
-            ? `[${completed}/${total}] ${run.provider}/${run.modelId} ${run.fixture} ${run.terminationReason}`
+            ? `[${completed}/${total}] ${run.provider}/${run.modelId} ${run.fixture} ${run.benchmark.variantId ?? run.harness.strategy} ${run.terminationReason}`
             : `[${completed}/${total}] completed trials in ${directory}`,
         ),
       execute: (trial) =>
@@ -123,6 +134,12 @@ async function benchmark(args: string[]) {
           seed: trial.seed,
           configuration: manifest.budgets,
           experimentId: manifest.experimentId,
+          ...(trial.variant
+            ? {
+                harness: trial.variant.harness,
+                experimentVariant: trial.variant.id,
+              }
+            : {}),
           ...(telemetry.telemetry ? { telemetry: telemetry.telemetry } : {}),
           initialTelemetryStatus: telemetry.initialStatus,
         }),
@@ -175,6 +192,9 @@ async function main(args: string[]) {
       model: { type: 'string' },
       fixture: { type: 'string' },
       seed: { type: 'string' },
+      strategy: { type: 'string' },
+      'show-remaining-model-turns': { type: 'boolean' },
+      'show-remaining-measured-tokens': { type: 'boolean' },
       'max-model-turns': { type: 'string', default: '24' },
       'token-budget': { type: 'string', default: '30000' },
       'timeout-ms': { type: 'string', default: '120000' },
@@ -197,6 +217,13 @@ async function main(args: string[]) {
     timeoutMs: positiveInteger(values['timeout-ms'], 'timeout-ms'),
   };
 
+  const harness = harnessStrategySchema.parse({
+    strategy: values.strategy,
+    flags: {
+      showRemainingModelTurns: values['show-remaining-model-turns'],
+      showRemainingMeasuredTokens: values['show-remaining-measured-tokens'],
+    },
+  });
   const model = createRunnerModel(spec);
   const telemetry = configureTelemetry();
   let run;
@@ -207,6 +234,7 @@ async function main(args: string[]) {
       fixture,
       seed: values.seed,
       configuration,
+      harness,
       ...(telemetry.telemetry ? { telemetry: telemetry.telemetry } : {}),
       initialTelemetryStatus: telemetry.initialStatus,
     });
@@ -226,6 +254,7 @@ async function main(args: string[]) {
       ...run.result,
       terminationReason: run.terminationReason,
       usage: run.usage,
+      harness: run.harness,
       telemetry: run.telemetry,
       conversationId: run.conversationId,
     }),

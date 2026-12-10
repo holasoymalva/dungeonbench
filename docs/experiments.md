@@ -50,3 +50,7 @@ Report generation creates a new directory under `reports/` with `summary.json`, 
 The artifact and report mark trials from the direct CLI as `provider`. Library callers can label fixtures from a mock model or script as `mock` or `scripted`; these sources cannot be mixed into the same experiment. Keep artifacts private because replay requires seed information.
 
 To trace a live experiment, set the project DSN and `SENTRY_TRACES_SAMPLE_RATE=1.0`. Filter by `dungeonbench.experiment_id` or use the trace and conversation IDs in your report. Local SDK tests verify correlation. Live provider access and remote AI Agents ingestion require manual verification. See [observability](observability.md).
+
+## Matched harness experiments
+
+See [harness optimization](harness-optimization.md) for the strategy variants and their dry-run commands. Saved Phase 4 runs can still be replayed and reported. To continue an interrupted Phase 4 experiment, use its original 0.3.0 harness and frozen manifest. The manifests in the current checkout use 0.4.0 for fresh runs and preserve baseline behavior.

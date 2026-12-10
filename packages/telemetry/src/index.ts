@@ -103,6 +103,11 @@ export function configureTelemetry(
           ? clean(run.experimentId)
           : undefined,
         'dungeonbench.harness_version': run.harnessVersion,
+        'dungeonbench.harness_strategy': run.harnessStrategy,
+        'dungeonbench.harness_flags': run.harnessFlags
+          ? [...run.harnessFlags]
+          : undefined,
+        'dungeonbench.variant': run.experimentVariant,
         'dungeonbench.fixture': run.fixture,
       };
       let fault = false;
@@ -163,9 +168,11 @@ export function configureTelemetry(
         }
       }
       return {
-        startModel(turn, maxOutputTokens, prompt) {
+        startModel(turn, maxOutputTokens, prompt, context) {
           const span = child('chat', run.modelId, {
             'gen_ai.request.max_tokens': maxOutputTokens,
+            'dungeonbench.baseline_prompt_bytes': context?.baselinePromptBytes,
+            'dungeonbench.sent_prompt_bytes': context?.sentPromptBytes,
             'dungeonbench.turn': turn,
             ...(inputs
               ? {

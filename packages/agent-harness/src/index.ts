@@ -10,3 +10,5 @@ export type {
   ToolCallRecord,
 } from './run.js';
 export { replayRun } from './replay.js';
+export { harnessStrategySchema, strategies } from './strategy.js';
+export type { HarnessConfiguration, HarnessSelection } from './strategy.js';

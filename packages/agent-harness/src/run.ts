@@ -23,6 +23,13 @@ import harnessPackage from '../package.json' with { type: 'json' };
 import { Diagnostics } from './diagnostics.js';
 import { dungeonTools, isToolName, parseTool, type ToolName } from './tools.js';
 
+import {
+  harnessStrategySchema,
+  preparePrompt,
+  type HarnessConfiguration,
+  type HarnessSelection,
+} from './strategy.js';
+
 export const engineVersion = enginePackage.version;
 export const harnessVersion = harnessPackage.version;
 
@@ -76,7 +83,13 @@ export interface ToolCallRecord {
 }
 
 export type ExecutionEvent =
-  | { type: 'model_started'; turn: number; maxOutputTokens: number }
+  | {
+      type: 'model_started';
+      turn: number;
+      maxOutputTokens: number;
+      baselinePromptBytes: number;
+      sentPromptBytes: number;
+    }
   | {
       type: 'model_finished';
       turn: number;
@@ -103,6 +116,7 @@ export interface RunRecord {
   runId: string;
   timestamp: string;
   harnessVersion: string;
+  harness: HarnessConfiguration;
   conversationId: string;
   telemetry: TraceSummary & {
     flushStatus: 'flushed' | 'incomplete' | 'not_attempted';
@@ -140,6 +154,8 @@ export interface RunOptions {
   configuration: RunConfig;
   telemetry?: RunTelemetry;
   experimentId?: string;
+  experimentVariant?: string;
+  harness?: HarnessSelection;
   readProviderUsage?: (
     raw: LanguageModelUsage['raw'],
   ) => Record<string, number>;
@@ -213,6 +229,7 @@ function getReportedCost(
 export async function runDungeon(options: RunOptions): Promise<RunRecord> {
   const { model, provider, fixture, seed } = options;
   const configuration = { ...options.configuration };
+  const harness = harnessStrategySchema.parse(options.harness ?? {});
   const { maxModelTurns, tokenBudget, timeoutMs } = configuration;
   if (
     [maxModelTurns, tokenBudget, timeoutMs].some(
@@ -247,6 +264,13 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
       modelId: model.modelId,
       fixture,
       harnessVersion,
+      harnessStrategy: harness.strategy,
+      harnessFlags: Object.entries(harness.flags)
+        .filter(([, enabled]) => enabled)
+        .map(([flag]) => flag),
+      ...(options.experimentVariant
+        ? { experimentVariant: options.experimentVariant }
+        : {}),
       ...(options.experimentId ? { experimentId: options.experimentId } : {}),
       actionBudget: state.maxSteps,
       tokenBudget,
@@ -285,18 +309,36 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
       512,
       tokenBudget - (usage.totalTokens ?? 0),
     );
-    const prompt = JSON.stringify(history);
-    const promptBytes =
-      Buffer.byteLength(instructions) + Buffer.byteLength(prompt);
+    const { baseline, sent: prompt } = preparePrompt(history, harness, {
+      modelTurnsAfterCurrent: maxModelTurns - turn,
+      measuredTokens:
+        usage.totalTokens === null
+          ? null
+          : Math.max(0, tokenBudget - usage.totalTokens),
+    });
+    const systemBytes = Buffer.byteLength(instructions);
+    const baselinePromptBytes = systemBytes + Buffer.byteLength(baseline);
+    const promptBytes = systemBytes + Buffer.byteLength(prompt);
     const endModel = safeTrace(() =>
-      trace?.startModel(turn, maxOutputTokens, {
-        system: instructions,
-        user: prompt,
-      }),
+      trace?.startModel(
+        turn,
+        maxOutputTokens,
+        { system: instructions, user: prompt },
+        {
+          baselinePromptBytes,
+          sentPromptBytes: promptBytes,
+        },
+      ),
     );
     const callStarted = performance.now();
     modelCalls++;
-    executionEvents.push({ type: 'model_started', turn, maxOutputTokens });
+    executionEvents.push({
+      type: 'model_started',
+      turn,
+      maxOutputTokens,
+      baselinePromptBytes,
+      sentPromptBytes: promptBytes,
+    });
     let response;
     try {
       response = await Promise.race([
@@ -536,7 +578,8 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
     schemaVersion: 1,
     runId,
     timestamp,
-    harnessVersion: harnessPackage.version,
+    harnessVersion,
+    harness,
     conversationId,
     telemetry,
     diagnostics: diagnostics.result(usage, escaped),

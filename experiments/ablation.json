@@ -1,0 +1,57 @@
+{
+  "experimentId": "ablation",
+  "engineVersion": "0.2.0",
+  "harnessVersion": "0.4.0",
+  "models": [
+    {
+      "provider": "openai",
+      "modelId": "gpt-5.4-mini-2026-03-17"
+    }
+  ],
+  "fixtures": ["easy", "fork-v1"],
+  "seeds": ["baseline-a"],
+  "repetitions": 1,
+  "budgets": {
+    "tokenBudget": 30000,
+    "actionBudget": 40,
+    "maxModelTurns": 16,
+    "timeoutMs": 120000
+  },
+  "concurrency": 1,
+  "variants": [
+    {
+      "id": "control",
+      "harness": {
+        "strategy": "baseline-v1"
+      }
+    },
+    {
+      "id": "budget-cues",
+      "harness": {
+        "strategy": "optimized-v1",
+        "flags": {
+          "showRemainingModelTurns": true,
+          "showRemainingMeasuredTokens": true
+        }
+      }
+    },
+    {
+      "id": "turns-only",
+      "harness": {
+        "strategy": "optimized-v1",
+        "flags": {
+          "showRemainingModelTurns": true
+        }
+      }
+    },
+    {
+      "id": "tokens-only",
+      "harness": {
+        "strategy": "optimized-v1",
+        "flags": {
+          "showRemainingMeasuredTokens": true
+        }
+      }
+    }
+  ]
+}

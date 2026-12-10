@@ -1,0 +1,47 @@
+{
+  "experimentId": "optimization-comparison",
+  "engineVersion": "0.2.0",
+  "harnessVersion": "0.4.0",
+  "models": [
+    {
+      "provider": "openai",
+      "modelId": "gpt-5.4-mini-2026-03-17"
+    },
+    {
+      "provider": "openai",
+      "modelId": "gpt-5.4-2026-03-05"
+    }
+  ],
+  "fixtures": ["fork-v1", "gallery-v1"],
+  "seeds": ["baseline-a", "baseline-f"],
+  "repetitions": 2,
+  "budgets": {
+    "tokenBudget": 30000,
+    "actionBudget": 48,
+    "maxModelTurns": 24,
+    "timeoutMs": 120000
+  },
+  "concurrency": 1,
+  "variants": [
+    {
+      "id": "control",
+      "harness": {
+        "strategy": "baseline-v1"
+      }
+    },
+    {
+      "id": "budget-cues",
+      "harness": {
+        "strategy": "optimized-v1",
+        "flags": {
+          "showRemainingModelTurns": true,
+          "showRemainingMeasuredTokens": true
+        }
+      }
+    }
+  ],
+  "crossModelReference": {
+    "provider": "openai",
+    "modelId": "gpt-5.4-2026-03-05"
+  }
+}

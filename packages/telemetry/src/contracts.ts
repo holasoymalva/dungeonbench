@@ -9,6 +9,9 @@ export interface TraceRunInput {
   provider: string;
   modelId: string;
   harnessVersion: string;
+  harnessStrategy?: string;
+  harnessFlags?: readonly string[];
+  experimentVariant?: string;
   fixture: string;
   experimentId?: string;
   actionBudget: number;
@@ -60,6 +63,7 @@ export interface RunTrace {
     turn: number,
     maxOutputTokens: number,
     prompt: { system: string; user: string },
+    context?: { baselinePromptBytes: number; sentPromptBytes: number },
   ): (result: TraceModelResult) => void;
   startTool(
     turn: number,

@@ -215,7 +215,7 @@ it('correlates a concurrent mock experiment without duplicate spans or conversat
       manifest: {
         experimentId: 'mock-trace-isolation',
         engineVersion: '0.2.0',
-        harnessVersion: '0.3.0',
+        harnessVersion: '0.4.0',
         models: [
           { provider: 'openai', modelId: 'openai-model' },
           { provider: 'anthropic', modelId: 'anthropic-model' },
@@ -225,6 +225,16 @@ it('correlates a concurrent mock experiment without duplicate spans or conversat
         budgets,
         repetitions: 1,
         concurrency: 2,
+        variants: [
+          { id: 'control', harness: { strategy: 'baseline-v1' } },
+          {
+            id: 'candidate',
+            harness: {
+              strategy: 'optimized-v1',
+              flags: { showRemainingMeasuredTokens: true },
+            },
+          },
+        ],
       },
       source: 'mock',
       execute: (test, manifest) =>
@@ -237,12 +247,18 @@ it('correlates a concurrent mock experiment without duplicate spans or conversat
           seed: test.seed,
           configuration: budgets,
           experimentId: manifest.experimentId,
+          ...(test.variant
+            ? {
+                harness: test.variant.harness,
+                experimentVariant: test.variant.id,
+              }
+            : {}),
         }),
     });
     expect(await telemetry.flush()).toBe('flushed');
     const { runs } = await readExperiment(directory);
-    expect(spans).toHaveLength(6);
-    expect(new Set(runs.map((run) => run.telemetry.traceId)).size).toBe(2);
+    expect(spans).toHaveLength(12);
+    expect(new Set(runs.map((run) => run.telemetry.traceId)).size).toBe(4);
     const attr = (span: Span, key: string) => span.attributes[key]?.value;
     for (const run of runs) {
       const trace = spans.filter(
@@ -253,6 +269,14 @@ it('correlates a concurrent mock experiment without duplicate spans or conversat
         (span) => attr(span, 'sentry.op') === 'gen_ai.invoke_agent',
       )!;
       expect(attr(root, 'dungeonbench.result')).toBe('stopped');
+      const chat = trace.find(
+        (span) => attr(span, 'sentry.op') === 'gen_ai.chat',
+      )!;
+      const before = Number(attr(chat, 'dungeonbench.baseline_prompt_bytes'));
+      const sent = Number(attr(chat, 'dungeonbench.sent_prompt_bytes'));
+      expect(before).toBeGreaterThan(0);
+      if (run.harness.strategy === 'baseline-v1') expect(sent).toBe(before);
+      else expect(sent).toBeGreaterThan(before);
       expect(
         trace.filter((span) => span.parent_span_id === root.span_id),
       ).toHaveLength(2);
@@ -261,8 +285,14 @@ it('correlates a concurrent mock experiment without duplicate spans or conversat
         expect(attr(span, 'dungeonbench.experiment_id')).toBe(
           'mock-trace-isolation',
         );
-        expect(attr(span, 'dungeonbench.harness_version')).toBe('0.3.0');
+        expect(attr(span, 'dungeonbench.harness_version')).toBe('0.4.0');
         expect(attr(span, 'dungeonbench.fixture')).toBe('easy');
+        expect(attr(span, 'dungeonbench.harness_strategy')).toBe(
+          run.harness.strategy,
+        );
+        expect(attr(span, 'dungeonbench.variant')).toBe(
+          run.benchmark.variantId,
+        );
       }
     }
     expect(JSON.stringify(spans)).not.toContain(seed);

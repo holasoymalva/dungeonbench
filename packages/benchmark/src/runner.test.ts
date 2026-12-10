@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { replayRun, runDungeon } from '@dungeonbench/agent-harness';
@@ -17,7 +17,7 @@ import {
 const spec = {
   experimentId: 'mock-baseline',
   engineVersion: '0.2.0',
-  harnessVersion: '0.3.0',
+  harnessVersion: '0.4.0',
   models: [{ provider: 'openai', modelId: 'test', estimatedUsdPerRun: 0.01 }],
   fixtures: ['easy'],
   seeds: ['a', 'b'],
@@ -72,9 +72,11 @@ function exec(
   trial: Trial,
   manifest: ExperimentManifest,
   mode: 'win' | 'provider_error' | 'unknown' | 'action_budget' = 'win',
+  input?: number,
 ) {
   const generate = response(
     mode === 'action_budget' ? [east, east, east] : route,
+    input,
   );
   if (mode === 'unknown') generate.usage.inputTokens.total = undefined;
   const model = new MockLanguageModelV4({
@@ -92,6 +94,7 @@ function exec(
     fixture: trial.fixture,
     seed: trial.seed,
     configuration: manifest.budgets,
+    ...(trial.variant ? { harness: trial.variant.harness } : {}),
   });
 }
 
@@ -348,5 +351,148 @@ describe('experiment planning and execution', () => {
     expect(
       await readFile(join(files.directory, 'summary.csv'), 'utf8'),
     ).toContain('"termination","provider_error"');
+  });
+});
+
+describe('matched harness schedules and reports', () => {
+  const variants = [
+    { id: 'control', harness: { strategy: 'baseline-v1' } },
+    {
+      id: 'candidate',
+      harness: {
+        strategy: 'optimized-v1',
+        flags: { showRemainingModelTurns: true },
+      },
+    },
+  ];
+
+  it('changes order across matched cases without changing the case controls', () => {
+    const plan = planExperiment({ ...spec, variants });
+    expect(plan.cases.map((entry) => entry.variant?.id)).toEqual([
+      'control',
+      'candidate',
+      'candidate',
+      'control',
+      'candidate',
+      'control',
+      'control',
+      'candidate',
+    ]);
+    const [first, second] = plan.cases;
+    expect(first?.matchId).toBe(second?.matchId);
+    expect(first?.layoutHash).toBe(second?.layoutHash);
+    expect(first?.caseId).not.toBe(second?.caseId);
+    expect(planExperiment(plan.manifest)).toEqual(plan);
+    expect(() =>
+      planExperiment({
+        ...spec,
+        variants: [variants[0], { ...variants[0], id: 'duplicate' }],
+      }),
+    ).toThrow('one baseline-v1 control');
+  });
+
+  it('compares only recorded matches and reports success declines alongside lower token use', async () => {
+    const manifest = { ...spec, variants, seeds: ['a'], repetitions: 3 };
+    await runExperiment({
+      directory,
+      manifest,
+      source: 'mock',
+      execute: (trial, config) => {
+        const candidate = trial.variant?.id === 'candidate';
+        return exec(
+          trial,
+          config,
+          candidate && trial.repetition === 2 ? 'provider_error' : 'win',
+          candidate ? 10 : 20,
+        );
+      },
+    });
+    const { snapshot, runs } = await readExperiment(directory);
+    const report = buildReport(snapshot, runs);
+    const [pair] = report.comparisons;
+    expect(pair?.gains).toBe(0);
+    expect(pair?.losses).toBe(1);
+    expect(pair?.success.absolute).toBeCloseTo(-1 / 3);
+    expect(pair?.success.percent).toBeCloseTo(-100 / 3);
+    expect(pair?.allMatched.measurements.inputTokens).toEqual({
+      n: 2,
+      missing: 1,
+      baselineMean: 20,
+      treatmentMean: 10,
+      absolute: -10,
+      percent: -50,
+    });
+    expect(pair?.bothSuccessful.pairs).toBe(2);
+    expect(pair?.allMatched.costMissing).toBe(3);
+    const partial = buildReport(
+      snapshot,
+      runs.filter((run) => run.benchmark.variantId !== 'candidate'),
+    );
+    expect(partial.comparisons[0]).toMatchObject({
+      missingTreatmentTrials: 3,
+      success: { absolute: null, percent: null, n: 0 },
+    });
+    const files = await writeReport(directory);
+    expect(
+      await readFile(join(files.directory, 'report.md'), 'utf8'),
+    ).toContain('Escapes lost: 1');
+    expect(
+      await readFile(join(files.directory, 'summary.csv'), 'utf8'),
+    ).toContain('matched_difference');
+  });
+
+  it('reads Phase 4 artifacts while requiring their pinned harness for execution', async () => {
+    const options = { directory, source: 'mock' as const, execute: exec };
+    const manifest = { ...spec, seeds: ['a'], repetitions: 1 };
+    await runExperiment({ ...options, manifest });
+    const { snapshot, runs } = await readExperiment(directory);
+    const legacy = { ...manifest, harnessVersion: '0.3.0' };
+    const current = runs[0]!;
+    const { harness, ...record } = current;
+    expect(harness.strategy).toBe('baseline-v1');
+    await writeFile(
+      join(directory, 'manifest.json'),
+      JSON.stringify({ ...snapshot, plan: planExperiment(legacy) }),
+    );
+    await writeFile(
+      join(directory, 'trials', current.benchmark.caseId + '.json'),
+      JSON.stringify({ ...record, harnessVersion: '0.3.0' }),
+    );
+    const stored = await readExperiment(directory);
+    expect(
+      buildReport(stored.snapshot, stored.runs).models[0]?.successful,
+    ).toBe(1);
+    await expect(
+      runExperiment({ ...options, manifest: legacy }),
+    ).rejects.toThrow('recorded in the experiment manifest');
+  });
+
+  it('pairs the reference model with a candidate on the same fixture, seed, and repetition', async () => {
+    const reference = { provider: 'openai', modelId: 'reference' } as const;
+    const manifest = {
+      ...spec,
+      variants,
+      models: [...spec.models, reference],
+      crossModelReference: reference,
+      seeds: ['a'],
+      repetitions: 1,
+    };
+    await runExperiment({ directory, manifest, source: 'mock', execute: exec });
+    const { snapshot, runs } = await readExperiment(directory);
+    const comparison = buildReport(snapshot, runs).comparisons.find(
+      ({ treatmentModel, referenceModel }) => treatmentModel !== referenceModel,
+    );
+    expect(comparison).toMatchObject({
+      referenceModel: 'openai/reference',
+      treatmentModel: 'openai/test',
+      success: { n: 1, absolute: 0 },
+    });
+    expect(
+      runs.every(
+        (run) =>
+          run.benchmark.matchId === comparison?.pairs[0]?.matchId &&
+          replayRun(run).result.status === 'won',
+      ),
+    ).toBe(true);
   });
 });

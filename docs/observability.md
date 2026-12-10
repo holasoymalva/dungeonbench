@@ -71,3 +71,5 @@ These remote checks require access to a real model and Sentry project. Local tes
 ## Benchmark correlation
 
 Filter AI spans by `dungeonbench.experiment_id`, `dungeonbench.harness_version`, `dungeonbench.fixture`, and `gen_ai.request.model`. On agent spans, `dungeonbench.result` and `dungeonbench.termination_reason` distinguish wins, losses, and stops. Reports list representative trace and conversation IDs by termination reason. The benchmark CLI flushes once for the batch, so individual trial artifacts keep `flushStatus=not_attempted`. Read the batch flush status in the terminal, then check remote ingestion separately.
+
+For Phase 5, filter child and agent spans by `dungeonbench.harness_strategy`, `dungeonbench.variant`, and enabled `dungeonbench.harness_flags`. Model spans show `dungeonbench.baseline_prompt_bytes` and `dungeonbench.sent_prompt_bytes`. These fields measure the baseline form of the same turn's history and what was actually sent. They do not represent compaction. The agent, model, and tool spans retain the original conversation and trace correlation.

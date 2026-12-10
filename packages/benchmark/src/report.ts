@@ -1,3 +1,4 @@
+import { harnessStrategySchema } from '@dungeonbench/agent-harness';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -6,6 +7,8 @@ import {
   type BenchmarkArtifact,
   type Snapshot,
 } from './runner.js';
+
+import { compareVariants } from './comparisons.js';
 
 function distribution(values: readonly (number | null | undefined)[]) {
   const observed = values
@@ -29,7 +32,16 @@ function metrics(runs: readonly BenchmarkArtifact[]) {
   const metric = (
     read: (run: BenchmarkArtifact) => number | null | undefined,
   ) => distribution(runs.map(read));
+  const prompts = runs.flatMap((run) =>
+    run.executionEvents.filter((event) => event.type === 'model_started'),
+  );
   return {
+    baselinePromptBytes: distribution(
+      prompts.map((event) => event.baselinePromptBytes),
+    ),
+    sentPromptBytes: distribution(
+      prompts.map((event) => event.sentPromptBytes),
+    ),
     inputTokens: metric((run) => run.usage?.inputTokens),
     outputTokens: metric((run) => run.usage?.outputTokens),
     totalTokens: metric((run) => run.usage?.totalTokens),
@@ -128,12 +140,25 @@ export function buildReport(
   runs: readonly BenchmarkArtifact[],
 ) {
   const { plan, source } = snapshot;
-  const models = plan.manifest.models.map(({ provider, modelId }) => {
+  const groups = plan.manifest.models.flatMap((model) =>
+    (plan.manifest.variants ?? [null]).map((variant) => ({
+      ...model,
+      variantId: variant?.id ?? null,
+      harness: variant?.harness ?? harnessStrategySchema.parse({}),
+    })),
+  );
+  const models = groups.map(({ provider, modelId, variantId, harness }) => {
     const trials = plan.cases.filter(
-      (entry) => entry.provider === provider && entry.modelId === modelId,
+      (entry) =>
+        entry.provider === provider &&
+        entry.modelId === modelId &&
+        (entry.variant?.id ?? null) === variantId,
     );
     const recorded = runs.filter(
-      (entry) => entry.provider === provider && entry.modelId === modelId,
+      (entry) =>
+        entry.provider === provider &&
+        entry.modelId === modelId &&
+        (entry.benchmark.variantId ?? null) === variantId,
     );
     const escaped = recorded.filter((run) => run.result.status === 'won');
     const terminationReasons: Record<string, number> = Object.create(
@@ -168,6 +193,8 @@ export function buildReport(
     return {
       provider,
       modelId,
+      variantId,
+      harness,
       planned: trials.length,
       recorded: recorded.length,
       distinctLayoutsRecorded: new Set(
@@ -206,6 +233,7 @@ export function buildReport(
     estimatedUsdForPlan: plan.estimatedUsdForPlan,
     maxProviderRequests: plan.maxProviderRequests,
     models,
+    comparisons: compareVariants(snapshot, runs),
     limitations: [
       'Success rate uses all recorded trials, including provider errors. Unrecorded trials are shown separately.',
       'Samples from repeated trials on one layout are correlated. Small samples and incomplete schedules limit comparisons.',
@@ -213,6 +241,8 @@ export function buildReport(
       'Provider accounting and tokenizers differ. Missing values are excluded from distributions and counted separately.',
       'Repeated actions and revisits are descriptive and can be part of a successful route.',
       'Trace IDs indicate locally recorded sampled spans. Remote ingestion may differ.',
+      'Matched deltas use only pairs with measurements on both sides. In successful-only deltas both agents must have escaped.',
+      'Smaller token counts alone do not establish an improvement when escape rates decline. Comparisons are descriptive.',
     ],
   };
 }
@@ -233,6 +263,7 @@ function toCsv(report: Summary): string {
       'source',
       'provider',
       'model_id',
+      'variant',
       'cohort',
       'kind',
       'metric',
@@ -244,10 +275,20 @@ function toCsv(report: Summary): string {
       'p95',
       'value',
       'unit',
+      'reference_model',
+      'control_variant',
+      'baseline_mean',
+      'treatment_mean',
+      'percent_difference',
     ],
   ];
   for (const model of report.models) {
-    const prefix = [report.source, model.provider, model.modelId];
+    const prefix = [
+      report.source,
+      model.provider,
+      model.modelId,
+      model.variantId,
+    ];
     for (const [name, value] of Object.entries({
       planned: model.planned,
       recorded: model.recorded,
@@ -342,7 +383,77 @@ function toCsv(report: Summary): string {
       }
     }
   }
-  return rows.map((row) => row.map(csvValue).join(',')).join('\n') + '\n';
+  for (const comparison of report.comparisons) {
+    const [provider, modelId] = comparison.treatmentModel.split('/');
+    const prefix = [report.source, provider!, modelId!, comparison.treatment];
+    const writeDelta = (
+      cohort: string,
+      metric: string,
+      value: typeof comparison.success,
+      unit: string | null = null,
+    ) =>
+      rows.push([
+        ...prefix,
+        cohort,
+        'matched_difference',
+        metric,
+        value.n,
+        value.missing,
+        null,
+        null,
+        null,
+        null,
+        value.absolute,
+        unit,
+        comparison.referenceModel,
+        comparison.control,
+        value.baselineMean,
+        value.treatmentMean,
+        value.percent,
+      ]);
+    writeDelta('all-matched', 'successRate', comparison.success, 'fraction');
+    for (const [metric, value] of Object.entries({
+      plannedPairs: comparison.planned,
+      missingControlTrials: comparison.missingBaselineTrials,
+      missingTreatmentTrials: comparison.missingTreatmentTrials,
+      escapesGained: comparison.gains,
+      escapesLost: comparison.losses,
+    }))
+      rows.push([
+        ...prefix,
+        'all-matched',
+        'matched_count',
+        metric,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        value,
+        null,
+        comparison.referenceModel,
+        comparison.control,
+      ]);
+    for (const [cohort, result] of [
+      ['all-matched', comparison.allMatched],
+      ['both-successful', comparison.bothSuccessful],
+    ] as const) {
+      for (const [metric, value] of Object.entries(result.measurements))
+        writeDelta(cohort, metric, value);
+      for (const cost of result.cost)
+        writeDelta(cohort, 'recordedCost', cost, cost.sourceAndCurrency);
+    }
+  }
+  return (
+    rows
+      .map((row) =>
+        Array.from({ length: rows[0]!.length }, (_, index) =>
+          csvValue(row[index] ?? null),
+        ).join(','),
+      )
+      .join('\n') + '\n'
+  );
 }
 
 function toMarkdown(report: Summary): string {
@@ -359,16 +470,19 @@ function toMarkdown(report: Summary): string {
     '',
     '## Model comparison',
     '',
-    '| Model | Recorded / planned | Escaped | Unsuccessful | Success rate | Game failures | Provider failures | Tool errors | Other stops |',
+    '| Model and variant | Recorded / planned | Escaped | Unsuccessful | Success rate | Game failures | Provider failures | Tool errors | Other stops |',
     '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
     ...report.models.map(
       (model) =>
-        `| \`${model.provider}/${model.modelId}\` | ${model.recorded}/${model.planned} | ${model.successful} | ${model.unsuccessful} | ${model.successRate === null ? '—' : display(model.successRate * 100) + '%'} | ${model.gameFailures} | ${model.providerFailures} | ${model.toolInfrastructureFailures} | ${model.otherStops} |`,
+        `| \`${model.provider}/${model.modelId}${model.variantId ? ' / ' + model.variantId : ''}\` | ${model.recorded}/${model.planned} | ${model.successful} | ${model.unsuccessful} | ${model.successRate === null ? '—' : display(model.successRate * 100) + '%'} | ${model.gameFailures} | ${model.providerFailures} | ${model.toolInfrastructureFailures} | ${model.otherStops} |`,
     ),
     '',
   ];
   for (const model of report.models) {
-    lines.push(`### ${model.provider}/${model.modelId}`, '');
+    lines.push(
+      `### ${model.provider}/${model.modelId}${model.variantId ? ' / ' + model.variantId : ''}`,
+      '',
+    );
     lines.push(
       'Termination counts: ' +
         (Object.entries(model.terminationReasons)
@@ -405,6 +519,44 @@ function toMarkdown(report: Summary): string {
           (trace) =>
             `- ${trace.terminationReason}: trace \`${trace.traceId}\`, conversation \`${trace.conversationId}\`.`,
         ),
+        '',
+      );
+    }
+  }
+  if (report.comparisons.length) lines.push('## Matched comparisons', '');
+  for (const comparison of report.comparisons) {
+    const success = comparison.success;
+    lines.push(
+      `### ${comparison.treatmentModel} / ${comparison.treatment} vs ${comparison.referenceModel} / ${comparison.control}`,
+      '',
+      `Matched: ${success.n}/${comparison.planned}. Missing control trials: ${comparison.missingBaselineTrials}. Missing treatment trials: ${comparison.missingTreatmentTrials}. Escapes gained: ${comparison.gains}. Escapes lost: ${comparison.losses}.`,
+      '',
+      `Escape rate change: ${display(success.absolute === null ? null : success.absolute * 100)} percentage points (${display(success.percent)}% relative).`,
+      '',
+    );
+    for (const [label, group] of [
+      ['All matched', comparison.allMatched],
+      ['Both successful', comparison.bothSuccessful],
+    ] as const) {
+      lines.push(
+        `#### ${label} (n=${group.pairs})`,
+        '',
+        '| Measurement | Paired n | Missing | Control mean | Treatment mean | Difference | Relative % |',
+        '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
+      );
+      for (const [name, measure] of [
+        ...Object.entries(group.measurements),
+        ...group.cost.map(
+          (cost) => [`Cost (${cost.sourceAndCurrency})`, cost] as const,
+        ),
+      ]) {
+        lines.push(
+          `| ${name} | ${measure.n} | ${measure.missing} | ${display(measure.baselineMean)} | ${display(measure.treatmentMean)} | ${display(measure.absolute)} | ${display(measure.percent)} |`,
+        );
+      }
+      lines.push(
+        '',
+        `Pairs without comparable provider cost: ${group.costMissing}.`,
         '',
       );
     }

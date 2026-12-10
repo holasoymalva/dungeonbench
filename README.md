@@ -79,6 +79,14 @@ pnpm dungeonbench benchmark --config experiments/baseline.json --dry-run
 
 With credentials configured, run the smaller `experiments/smoke.json` first. Running the same command again resumes saved work. Generate a report with `pnpm dungeonbench report --experiment runs/experiments/smoke`. See [experiment setup](docs/experiments.md) and [benchmark methodology](docs/benchmark-methodology.md).
 
+## Harness experiments
+
+`baseline-v1` is the default and preserves the original gameplay prompt. Phase 5 adds matched strategy trials and two experimental budget cues. See [harness optimization](docs/harness-optimization.md) for the evidence status and comparison protocol.
+
+```sh
+pnpm dungeonbench benchmark --config experiments/optimization-pilot.json --dry-run
+```
+
 ## Sentry Agent Tracing
 
 Set `SENTRY_DSN` and `SENTRY_TRACES_SAMPLE_RATE=1.0` to trace a controlled run. The CLI prints the same trace and conversation IDs saved in the run file. Tracing is optional, and conversation content capture is off by default. See [observability setup and verification](docs/observability.md).

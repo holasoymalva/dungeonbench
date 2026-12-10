@@ -2,7 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { link, mkdir, open, readFile, readdir, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { replayRun, type RunRecord } from '@dungeonbench/agent-harness';
+import {
+  harnessVersion,
+  harnessStrategySchema,
+  replayRun,
+  type RunRecord,
+} from '@dungeonbench/agent-harness';
 import {
   micros,
   planExperiment,
@@ -24,6 +29,8 @@ export type BenchmarkArtifact = RunRecord & {
     repetition: number;
     layoutHash: string;
     source: RunSource;
+    matchId?: string;
+    variantId?: string;
   };
 };
 
@@ -79,6 +86,9 @@ function metadata(
     repetition: trial.repetition,
     layoutHash: trial.layoutHash,
     source: snapshot.source,
+    ...(trial.variant
+      ? { matchId: trial.matchId!, variantId: trial.variant.id }
+      : {}),
   };
 }
 
@@ -99,6 +109,11 @@ function validateArtifact(
     run.modelId !== trial.modelId ||
     run.engineVersion !== manifest.engineVersion ||
     run.harnessVersion !== manifest.harnessVersion ||
+    (manifest.harnessVersion === harnessVersion &&
+      !isDeepStrictEqual(
+        run.harness,
+        trial.variant?.harness ?? harnessStrategySchema.parse({}),
+      )) ||
     !isDeepStrictEqual(run.configuration, manifest.budgets) ||
     !/^[0-9a-f-]{36}$/i.test(run.runId) ||
     run.conversationId !== run.runId ||
@@ -162,6 +177,10 @@ export async function readExperiment(directory: string) {
 export async function runExperiment(options: BenchmarkOptions) {
   const { directory, source, signal } = options;
   const plan = planExperiment(options.manifest);
+  if (plan.manifest.harnessVersion !== harnessVersion)
+    throw new Error(
+      'Execute or resume using the harness version recorded in the experiment manifest',
+    );
   const snapshot: Snapshot = { schemaVersion: 1, source, plan };
   await mkdir(directory, { recursive: true });
   const lockPath = join(directory, '.lock');
