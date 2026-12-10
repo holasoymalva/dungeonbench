@@ -1,6 +1,6 @@
 # DungeonBench engineering conventions
 
-- Follow the current phase and its acceptance criteria. Phase 1 covers the workspace, dungeon engine, tests, and scripted CLI demo.
+- Follow the current phase and its acceptance criteria. Phase 2 adds the local agent harness, OpenAI CLI integration, and offline replay to the existing dungeon engine.
 - Use strict TypeScript and ESM. Use `.js` extensions in relative imports that will be emitted by TypeScript.
 - Keep the engine independent of I/O, model SDKs, rendering, databases, and telemetry. State transitions must depend only on the input state and action.
 - Keep the full state, seed, fixture definitions, event stream, and reference solver on the trusted side. Send the agent only the observation and any explicitly allowlisted action feedback.

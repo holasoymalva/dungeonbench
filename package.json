@@ -10,8 +10,9 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "pnpm --filter @dungeonbench/dungeon-engine build && pnpm --filter @dungeonbench/cli build",
-    "demo": "pnpm build && pnpm --filter @dungeonbench/cli demo"
+    "build": "pnpm --filter @dungeonbench/cli... build",
+    "demo": "pnpm build && pnpm --filter @dungeonbench/cli demo",
+    "dungeonbench": "node --env-file-if-exists=.env apps/cli/dist/main.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

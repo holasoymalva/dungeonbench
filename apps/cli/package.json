@@ -8,6 +8,8 @@
     "demo": "node dist/demo.js"
   },
   "dependencies": {
-    "@dungeonbench/dungeon-engine": "workspace:*"
+    "@dungeonbench/dungeon-engine": "workspace:*",
+    "@dungeonbench/agent-harness": "workspace:*",
+    "@ai-sdk/openai": "^4.0.133"
   }
 }

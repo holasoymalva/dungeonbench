@@ -1,6 +1,6 @@
 # Architecture
 
-The dungeon engine is a pure TypeScript package. The CLI depends on the engine and supplies a fixed script. The other workspace projects reserve boundaries for later phases.
+The dungeon engine is a pure TypeScript package. The CLI depends on the engine and supplies a fixed script. The agent harness wraps the same engine for model runs. The CLI chooses a provider and writes the JSON artifact.
 
 ## Engine API
 
@@ -11,7 +11,7 @@ The dungeon engine is a pure TypeScript package. The CLI depends on the engine a
 
 Coordinates start at zero in the upper left. East increases `x` and south increases `y`. The engine stores tiles in row-major order. Keys, traps, and door changes are represented by cell indices. The engine tracks position, health, inventory, action count, and terminal status.
 
-The event stream records a normalized action followed by its effects and any terminal event. A malformed input is represented by a null action and a stable error. A call after a terminal state emits an error but records no action. A future replay can reconstruct state from the engine version, fixture, seed, and action records. Phase 1 emits the events in memory.
+The event stream records a normalized action followed by its effects and any terminal event. A malformed input is represented by a null action and a stable error. A call after a terminal state emits an error but records no action. Offline replay reconstructs state from the engine version, fixture, seed, and action records, then verifies the events and final result.
 
 ## Integration boundaries
 
@@ -22,4 +22,6 @@ The event stream records a normalized action followed by its effects and any ter
 | Telemetry        | Subscribe to run and engine events and correlate them with model and tool calls.                                                                                 |
 | API and web      | Stream and render run data for viewers. The engine remains the source of game rules.                                                                             |
 
-The typed observation is a data contract. The future harness is responsible for enforcing it at the tool boundary. Full state and event records are intended for the trusted runner and may contain information an agent should not receive.
+The harness prepares a fresh model request from the initial observation and a history of approved tool feedback with subsequent observations. It validates the six tool schemas before calling the engine and handles tool calls in response order. Raw model text and malformed inputs are excluded from the next request. Full state and game events stay on the trusted side.
+
+The run record separates engine events from execution events for model requests, reported usage, tool calls, and termination. This provides instrumentation points for Phase 3. Provider errors are recorded by category. In-progress runs are held in memory, and the CLI writes the record after the harness returns.

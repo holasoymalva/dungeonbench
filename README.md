@@ -2,7 +2,7 @@
 
 **Every decision costs tokens.**
 
-DungeonBench is a reproducible benchmark for autonomous agents navigating a dungeon under a limited budget. Phase 1 ships a deterministic TypeScript environment and a scripted terminal demo. The demo runs locally without API keys or external services.
+DungeonBench is a reproducible benchmark for autonomous agents navigating a dungeon under a limited budget. DungeonBench ships a deterministic TypeScript environment, a scripted terminal demo, and an autonomous agent CLI. The scripted demo and replay run locally without API keys.
 
 ## Quick start
 
@@ -27,13 +27,44 @@ Use `pnpm install --frozen-lockfile` to install the versions recorded in the loc
 
 ## Workspace
 
-| Location                                                                                | Role                                                                                                       |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `packages/dungeon-engine`                                                               | Pure game rules, fixed fixtures, observation types, and a reference solver under the `/solver` entry point |
-| `apps/cli`                                                                              | Scripted terminal demo                                                                                     |
-| `packages/agent-harness`, `packages/benchmark`, `packages/telemetry`, `packages/shared` | Reserved packages for model tools, experiment orchestration, observability, and shared contracts           |
-| `apps/api`, `apps/web`                                                                  | Reserved applications for serving runs and presenting them                                                 |
+| Location                                                      | Role                                                                                                       |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `packages/dungeon-engine`                                     | Pure game rules, fixed fixtures, observation types, and a reference solver under the `/solver` entry point |
+| `packages/agent-harness`                                      | Provider-independent model loop, usage accounting, run records, and offline replay                         |
+| `apps/cli`                                                    | Scripted terminal demo                                                                                     |
+| `packages/benchmark`, `packages/telemetry`, `packages/shared` | Reserved packages for experiment orchestration, observability, and shared contracts                        |
+| `apps/api`, `apps/web`                                        | Reserved applications for serving runs and presenting them                                                 |
 
 See [architecture](docs/architecture.md), [benchmark design](docs/benchmark-design.md), and [engineering conventions](AGENTS.md).
 
-Phase 1 measures the action budget only. Seeds select trap positions within fixed layouts, and difficulty labels describe layout and rules. Model runs, token accounting, and trace collection are later phases.
+## Autonomous gameplay with OpenAI
+
+Set `OPENAI_API_KEY` in your shell, or copy `.env.example` to `.env` and set it there. The shell variable takes precedence. Use an OpenAI project with access to a tool-calling Chat Completions model. The example uses [GPT-4.1 mini](https://platform.openai.com/docs/models/gpt-4.1-mini).
+
+```sh
+pnpm install
+pnpm build
+pnpm dungeonbench run --model openai/gpt-4.1-mini --fixture easy --seed demo-v1 --out runs/easy.json
+pnpm dungeonbench replay runs/easy.json
+```
+
+The run sends the starting observation, then asks the model to choose tools until the game or an execution limit ends. The CLI prints the outcome and the JSON path. A run that ends through a limit or provider failure is saved with its termination reason. The command exits with status 1 for an unsuccessful run. Without `--out`, the file goes to `runs/<run-id>.json`. Output files are created without overwriting previous runs.
+
+| Flag                | Default | What it limits                              |
+| ------------------- | ------: | ------------------------------------------- |
+| `--max-model-turns` |      24 | Model requests started                      |
+| `--token-budget`    |  30,000 | Cumulative measured input and output tokens |
+| `--timeout-ms`      | 120,000 | Elapsed time for the full harness run       |
+
+Replay takes the recorded actions and runs them against the recorded fixture, seed, and engine version. It checks the regenerated events and final result against the record and makes zero model calls.
+
+## Model boundary
+
+The model sees the six dungeon tools, local observations, and normalized action feedback. The engine state, map, seed, fixture layout, solver, runner metadata, and undiscovered traps stay on the runner side. The CLI stores run JSON in a local artifact that includes the seed and ordered game events. Treat it as trusted data. The API key is used to authenticate to OpenAI and kept out of the record.
+
+## Known limitations
+
+- The CLI supports OpenAI Chat Completions. Replay is deterministic for a recorded action sequence and engine version. Real model choices can vary between runs.
+- Token accounting uses reported counts. Any aggregate that includes an unknown count is JSON `null`. The provider reports input usage after a request, so one request can reach or exceed the total budget. The harness caps requested output, then stops before applying tool calls from a response that reaches the budget or has an unknown total.
+- The OpenAI adapter records cost as `null` because this endpoint reports token counts without a per-response price. DungeonBench makes no cost estimates.
+- The model receives the accumulated observations and normalized feedback at each turn, so input usage grows over a run. All six tools share the engine's action budget. Calls in one response are processed in order, with any calls after game termination recorded as skipped.
