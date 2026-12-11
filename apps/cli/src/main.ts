@@ -11,6 +11,8 @@ import { fixtureIds, type FixtureId } from '@dungeonbench/dungeon-engine';
 import { configureTelemetry } from '@dungeonbench/telemetry';
 import {
   planExperiment,
+  exportExperiment,
+  exportReplay,
   runExperiment,
   writeReport,
 } from '@dungeonbench/benchmark';
@@ -22,7 +24,8 @@ const help = `Usage:
     [--strategy baseline-v1|optimized-v1] [--show-remaining-model-turns] [--show-remaining-measured-tokens]
   pnpm dungeonbench replay <run-file>
   pnpm dungeonbench benchmark --config <manifest.json> [--dry-run] [--out <directory>]
-  pnpm dungeonbench report --experiment <directory>`;
+  pnpm dungeonbench report --experiment <directory>
+  pnpm dungeonbench export (--experiment <directory> | --scripted <run.json>) --out <file> [--include-trace]`;
 
 function positiveInteger(value: string, flag: string): number {
   const number = Number(value);
@@ -182,6 +185,34 @@ async function main(args: string[]) {
     if (!values.experiment) throw new Error('Provide --experiment <directory>');
     const report = await writeReport(resolve(values.experiment));
     console.log(`Reports: ${report.directory}`);
+    return;
+  }
+  if (command === 'export') {
+    const { values } = parseArgs({
+      args: rest,
+      options: {
+        experiment: { type: 'string' },
+        scripted: { type: 'string' },
+        out: { type: 'string' },
+        'include-trace': { type: 'boolean' },
+      },
+    });
+    if (!values.out || Boolean(values.experiment) === Boolean(values.scripted))
+      throw new Error('Select one export input and provide --out');
+    const result = values.experiment
+      ? await exportExperiment(
+          resolve(values.experiment),
+          values['include-trace'],
+        )
+      : exportReplay(
+          JSON.parse(await readFile(values.scripted!, 'utf8')),
+          'scripted',
+        );
+    await mkdir(dirname(resolve(values.out)), { recursive: true });
+    await writeFile(values.out, JSON.stringify(result, null, 2) + '\n', {
+      flag: 'wx',
+    });
+    console.log(`Public export: ${resolve(values.out)}`);
     return;
   }
   if (command !== 'run') throw new Error(help);

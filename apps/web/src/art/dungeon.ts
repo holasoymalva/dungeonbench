@@ -296,7 +296,10 @@ export class DungeonScene extends Phaser.Scene {
   private oldPosition: { x: number; y: number } | undefined;
   private reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     .matches;
-  constructor(view: View) {
+  constructor(
+    view: View,
+    private readonly onReady: () => void,
+  ) {
     super('dungeon');
     this.current = view;
   }
@@ -305,6 +308,7 @@ export class DungeonScene extends Phaser.Scene {
     this.add.image(230, 117, 'table');
     this.setFrame(this.current);
     this.game.canvas.setAttribute('aria-hidden', 'true');
+    this.onReady();
   }
   setFrame(view: View) {
     this.oldPosition =

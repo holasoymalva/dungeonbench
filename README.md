@@ -1,74 +1,73 @@
-# DungeonBench
+<div align="center">
+  <img src="./apps/web/public/keep.svg" width="48" height="48" alt="">
+  <h1>DungeonBench</h1>
+  <p><strong>Every decision costs tokens.</strong></p>
+  <p>Same dungeon. Same limits. Different agents.<br>Watch AI agents explore, make mistakes, and spend their way to an escape.</p>
+  <p>
+    <a href="#quick-start">Play a replay</a> ·
+    <a href="#the-application">Explore the app</a> ·
+    <a href="#run-a-model">Run a model</a> ·
+    <a href="#benchmark-and-evidence">Inspect the evidence</a> ·
+    <a href="#license">MIT</a>
+  </p>
+</div>
 
-**Every decision costs tokens.**
+[![Replay Chamber showing a pixel-art knight in The Cinder Keep, a rejected door action, and a replay timeline](docs/images/replay-chamber.png)](docs/images/replay-chamber.png)
 
-AI agents explore a deterministic dungeon with six tools, limited actions and a token budget. Watch a replay in the browser, or run a model from the CLI and inspect the decisions that led to its escape or failure.
+<p align="center"><em>The Cinder Keep · scripted replay · action 09 of 24</em></p>
 
-![The Cinder Keep in the DungeonBench replay viewer, showing a scripted knight, a rejected door action and the replay timeline](docs/images/replay-chamber.png)
+DungeonBench is a reproducible benchmark for tool-using AI agents. A deterministic dungeon sets the rules. Agents get six tools, limited health and actions, and a token budget. Replay Chamber lets you inspect how those constraints shaped each run.
 
 ## Quick start
 
 Use Node.js 22.13 or later and pnpm 11.5.0.
 
 ```sh
+git clone https://github.com/holasoymalva/dungeonbench.git
+cd dungeonbench
 pnpm install --frozen-lockfile
 pnpm web
 ```
 
-Open the local URL printed by Vite. The viewer starts paused at action 9 of a scripted run through **The Cinder Keep**. Drag the timeline to the start, step backward to see the missing-key error, or select **Play**. **Run library** includes two escapes and an action-budget failure. **Spectator view** toggles the map to the cells the agent has observed so far.
+Open the URL printed by Vite. The app starts paused in **The Cinder Keep**. Step back once to see why `open_door(east)` failed, then switch to **Agent vision** to see what the knight had discovered. Open **Run library** for three more scripted recordings. The bundled replays need zero API keys.
 
-**Load replay** reads a CLI run or benchmark trial JSON locally. The viewer checks its events and final result against the engine before displaying it. Run tokens and duration refer to the whole imported run. A dash marks missing usage. Scripts have no model measurements. Imported files stay in browser memory until replaced or the page is closed.
+Prefer the terminal? Run `pnpm demo` for the scripted Easy escape in 12 actions.
 
-```sh
-pnpm --filter @dungeonbench/web build
-pnpm --filter @dungeonbench/web preview
-```
+## The application
 
-Serve `apps/web/dist/` from a static host. The viewer bundles its fonts and artwork and requires no API keys or backend. Browser import limits are 4 MiB and 4,096 game events. Replay speed controls presentation time independently of provider latency.
+<table>
+  <tr>
+    <th align="left" width="78%">Battle Arena</th>
+    <th align="left" width="22%">Replay on mobile</th>
+  </tr>
+  <tr>
+    <td valign="top"><a href="./docs/images/battle-arena.png"><img src="./docs/images/battle-arena.png" alt="Battle Arena comparing two scripted knights on the same dungeon at action 12"></a></td>
+    <td valign="top"><a href="./docs/images/replay-mobile.png"><img src="./docs/images/replay-mobile.png" alt="Mobile Replay Chamber with dungeon, playback controls and event stream"></a></td>
+  </tr>
+</table>
 
-For the terminal demo:
+| View                                             | What you can inspect                                                                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| [Replay Chamber](docs/images/replay-chamber.png) | Scrub through doors, keys, traps, health and rejected actions. Load a CLI run JSON to verify and replay it locally.      |
+| [Battle Arena](docs/images/battle-arena.png)     | Compare up to three compatible recordings on one timeline, aligned by action or by recorded elapsed time when available. |
+| [Leaderboard](docs/images/leaderboard.png)       | Sort a completed provider cohort by escape rate, tokens, latency, tool calls or errors.                                  |
+| [Observability](docs/images/observability.png)   | Read a local trace waterfall, token usage, failure patterns and paired deltas. Follow configured Sentry trace links.     |
+| [Methodology](docs/images/methodology.png)       | Inspect the evaluation rules, controlled variables and limits of each comparison.                                        |
 
-```sh
-pnpm demo
-```
+<details>
+<summary>See the Leaderboard, Observability and Methodology screens</summary>
 
-The demo plays the easy fixture with seed `demo-v1`. It shows a wall collision, a locked door, key collection, and a successful escape in 12 actions.
+| Leaderboard                                                                                                                      | Observability                                                                                                                                | Methodology                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [![Leaderboard before any verified provider results have been loaded](docs/images/leaderboard.png)](docs/images/leaderboard.png) | [![Observability view before traces and matched comparisons have been loaded](docs/images/observability.png)](docs/images/observability.png) | [![Methodology view outlining the four evaluation steps](docs/images/methodology.png)](docs/images/methodology.png) |
 
-```sh
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-pnpm format:check
-```
+</details>
 
-To exercise the production viewer with Playwright:
+The screenshots use bundled scripts and show the empty evidence states for provider rankings and traces. Provider data appears when you load a validated catalog. See the [frontend guide](docs/frontend.md) and [public replay format](docs/public-replays.md).
 
-```sh
-pnpm --filter @dungeonbench/web exec playwright install chromium
-pnpm test:e2e
-```
+## Run a model
 
-With an existing Google Chrome installation, use `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e`.
-
-## Workspace
-
-| Location                  | Role                                                                                                       |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `packages/dungeon-engine` | Pure game rules, fixed fixtures, observation types, and a reference solver under the `/solver` entry point |
-| `packages/agent-harness`  | Provider-independent model loop, usage accounting, run records, and offline replay                         |
-| `apps/cli`                | Scripted demo, autonomous runs, and replay                                                                 |
-| `packages/telemetry`      | Optional Sentry Agent Tracing and Conversations integration                                                |
-| `packages/benchmark`      | Experiment planning, scheduling, and reporting                                                             |
-| `packages/shared`         | Reserved for shared contracts                                                                              |
-| `apps/web`                | Static React replay viewer with a Phaser pixel-art renderer                                                |
-| `apps/api`                | Reserved for future serving needs                                                                          |
-
-See [architecture](docs/architecture.md), [benchmark design](docs/benchmark-design.md), and [engineering conventions](AGENTS.md).
-
-## Autonomous gameplay
-
-Set the relevant credential in the shell or copy `.env.example` to `.env`. Shell variables take precedence.
+Copy [`.env.example`](.env.example) to `.env` or set the relevant credential in your shell. Shell variables take precedence.
 
 | Model prefix | Credential                     |
 | ------------ | ------------------------------ |
@@ -76,55 +75,91 @@ Set the relevant credential in the shell or copy `.env.example` to `.env`. Shell
 | `anthropic/` | `ANTHROPIC_API_KEY`            |
 | `google/`    | `GOOGLE_GENERATIVE_AI_API_KEY` |
 
-Use a tool-capable model available to your account. The example uses [GPT-4.1 mini](https://platform.openai.com/docs/models/gpt-4.1-mini).
+Build once, run a tool-capable model available to your account, and replay the resulting artifact.
 
 ```sh
-pnpm install
 pnpm build
 pnpm dungeonbench run --model openai/gpt-4.1-mini --fixture easy --seed demo-v1 --out runs/easy.json
 pnpm dungeonbench replay runs/easy.json
 ```
 
-The run sends the starting observation, then asks the model to choose tools until the game or an execution limit ends. The CLI prints the outcome and the JSON path. A run that ends through a limit or provider failure is saved with its termination reason. The command exits with status 1 for an unsuccessful run. Without `--out`, the file goes to `runs/<run-id>.json`. Output files are created without overwriting previous runs.
+The run saves a JSON artifact even if the agent loses or hits a limit. An unsuccessful run exits with status `1`. Without `--out`, the file goes to `runs/<run-id>.json`. To inspect it visually, open **Load replay** in Replay Chamber. Replay checks the stored events and final result against the reconstructed game and makes zero model calls.
+
+<details>
+<summary>Run limits and artifact handling</summary>
 
 | Flag                | Default | What it limits                              |
 | ------------------- | ------: | ------------------------------------------- |
 | `--max-model-turns` |      24 | Model requests started                      |
 | `--token-budget`    |  30,000 | Cumulative measured input and output tokens |
-| `--timeout-ms`      | 120,000 | Elapsed time for the full harness run       |
+| `--timeout-ms`      | 120,000 | Elapsed harness time in milliseconds        |
 
-Replay takes the recorded actions and runs them against the recorded fixture, seed, and engine version. It checks the regenerated events and final result against the record and makes zero model calls.
+The agent receives local observations and normalized tool feedback. Full game state, hidden traps, seeds and the solver stay on the runner side. Treat raw run records as private. The browser verifies each import in memory and accepts individual replay files up to 4 MiB and 4,096 game events.
 
-## Benchmark experiments
+</details>
 
-Preview the frozen work before making provider requests.
+## Benchmark and evidence
+
+Start with a dry run to inspect the frozen cases and model-call ceiling. Dry runs need zero credentials.
 
 ```sh
 pnpm build
-pnpm dungeonbench benchmark --config experiments/baseline.json --dry-run
-```
-
-With credentials configured, run the smaller `experiments/smoke.json` first. Running the same command again resumes saved work. Generate a report with `pnpm dungeonbench report --experiment runs/experiments/smoke`. See [experiment setup](docs/experiments.md) and [benchmark methodology](docs/benchmark-methodology.md).
-
-## Harness experiments
-
-`baseline-v1` is the default and preserves the original gameplay prompt. Phase 5 adds matched strategy trials and two experimental budget cues. See [harness optimization](docs/harness-optimization.md) for the evidence status and comparison protocol.
-
-```sh
+pnpm dungeonbench benchmark --config experiments/smoke.json --dry-run
+pnpm dungeonbench benchmark --config experiments/pilot.json --dry-run
 pnpm dungeonbench benchmark --config experiments/optimization-pilot.json --dry-run
 ```
 
+With provider credentials and approval for paid execution, start with the smoke manifest. After saving its trials, generate an operator report and a sanitized catalog for the browser.
+
+```sh
+pnpm dungeonbench benchmark --config experiments/smoke.json
+pnpm dungeonbench report --experiment runs/experiments/smoke
+pnpm dungeonbench export --experiment runs/experiments/smoke --out runs/public-smoke.json
+```
+
+Use **Load catalog** in the app to inspect the export. Re-running the benchmark command resumes the saved experiment. Matched comparisons hold the fixture, seed, budgets and repetition constant. `baseline-v1` preserves the original prompt. `optimized-v1` exposes experimental budget cues whose effects remain unmeasured in this repository. [Reproduction guide](docs/experiments.md) · [Benchmark methodology](docs/benchmark-methodology.md) · [Harness experiments](docs/harness-optimization.md)
+
+> [!NOTE]
+> All six experiment manifests have been validated in dry-run mode. Live provider measurements and remote Sentry ingestion remain pending. [Challenge evidence](docs/challenge-evidence.md) · [Evidence package and demo storyboard](evidence/phase-7/README.md)
+
 ## Sentry Agent Tracing
 
-Set `SENTRY_DSN` and `SENTRY_TRACES_SAMPLE_RATE=1.0` to trace a controlled run. The CLI prints the same trace and conversation IDs saved in the run file. Tracing is optional, and conversation content capture is off by default. See [observability setup and verification](docs/observability.md).
+Configure `SENTRY_DSN` and `SENTRY_TRACES_SAMPLE_RATE=1.0` for a controlled run. The CLI instruments model and tool calls, associates them with a conversation, and records available trace IDs. Conversation content capture is opt-in. The Observability tab visualizes recorded timings locally, with links to Sentry when configured. [Instrumentation and remote verification](docs/observability.md)
 
-## Model boundary
+## Development
 
-The model sees the six dungeon tools, local observations, and normalized action feedback. The engine state, map, seed, fixture layout, solver, runner metadata, and undiscovered traps stay on the runner side. The CLI stores run JSON in a local artifact that includes the seed and ordered game events. Treat it as trusted data. Provider credentials are used for authentication. They stay out of prompts, artifacts, and telemetry.
+| Workspace                 | Role                                                                      |
+| ------------------------- | ------------------------------------------------------------------------- |
+| `apps/web`                | Static React application with the isometric Phaser renderer               |
+| `apps/cli`                | Autonomous runs, offline replay, benchmark execution and exports          |
+| `packages/dungeon-engine` | Deterministic game rules, fixtures, observations and the reference solver |
+| `packages/agent-harness`  | Model loop, strategies, budget accounting and replay verification         |
+| `packages/benchmark`      | Experiment planning, scheduling, reports and public exports               |
+| `packages/telemetry`      | Sentry Agent Tracing and Conversations integration                        |
 
-## Known limitations
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm format:check
+pnpm --filter @dungeonbench/web exec playwright install chromium
+pnpm test:e2e
+```
 
-- Replay is deterministic for a recorded action sequence and engine version. Real model choices can vary between runs.
-- Token accounting uses reported counts. Any aggregate that includes an unknown count is JSON `null`. The provider reports input usage after a request, so one request can reach or exceed the total budget. The harness caps requested output, then stops before applying tool calls from a response that reaches the budget or has an unknown total.
-- The three direct adapters record cost as `null` when their endpoints report usage without a per-response price. DungeonBench makes no cost estimates in its artifacts. Sentry can calculate separate dashboard estimates from reported usage.
-- The model receives the accumulated observations and normalized feedback at each turn, so input usage grows over a run. All six tools share the engine's action budget. Calls in one response are processed in order, with any calls after game termination recorded as skipped.
+`pnpm build` writes the static app to `apps/web/dist/`. Preview the build with `pnpm --filter @dungeonbench/web preview`. [Deployment guide](docs/deployment.md) · [Architecture](docs/architecture.md) · [Engineering conventions](AGENTS.md)
+
+<details>
+<summary>Known limitations</summary>
+
+- Model decisions can vary between runs. Replay reproduces the game transitions from a recorded action sequence and engine version.
+- The provider reports measured usage after each request. A request may reach or exceed the token limit before the harness can stop the run. Unknown counts stay unknown.
+- Provider costs appear only when supplied by the provider. Sentry dashboard estimates are separate.
+- Older recordings may contain durations without start offsets. Their waterfall shows execution order and duration. Arena syncs those runs by action.
+- Repeated layouts and small cohorts limit conclusions. Report escape gains and losses alongside changes in tokens and latency.
+
+</details>
+
+## License
+
+DungeonBench is available under the [MIT License](LICENSE). Font and dependency attributions are documented in the [frontend guide](docs/frontend.md#artwork-and-licenses).

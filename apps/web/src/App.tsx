@@ -4,7 +4,6 @@ import { Icon } from './icons.js';
 import { actionText, demos, loadReplay, type Replay } from './replays.js';
 import { knight, cloakColor, sprite } from './art/sprites.js';
 
-const repo = 'https://github.com/holasoymalva/dungeonbench';
 const pad = (n: number) => String(n).padStart(2, '0');
 function Portrait({ model }: { model: string | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -23,7 +22,15 @@ function Portrait({ model }: { model: string | null }) {
     />
   );
 }
-export function App() {
+export function App({
+  libraryRuns,
+  onImport,
+  visible,
+}: {
+  visible: boolean;
+  libraryRuns: Replay[];
+  onImport: (run: Replay) => void;
+}) {
   const [run, setRun] = useState<Replay>(demos[0]!);
   const [index, setIndex] = useState(9);
   const [playing, play] = useState(false);
@@ -51,7 +58,7 @@ export function App() {
     setError('');
   };
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !visible) return;
     if (index === final) {
       play(false);
       return;
@@ -61,7 +68,7 @@ export function App() {
       850 / speed,
     );
     return () => clearTimeout(timer);
-  }, [index, playing, final, speed]);
+  }, [index, playing, final, speed, visible]);
   useEffect(() => {
     if (library) dialog.current?.showModal();
     else dialog.current?.close();
@@ -74,7 +81,9 @@ export function App() {
     try {
       if (f.size > 4 * 1024 * 1024)
         throw new Error('Choose a file smaller than 4 MiB.');
-      select(loadReplay(JSON.parse(await f.text())));
+      const loaded = loadReplay(JSON.parse(await f.text()));
+      select(loaded);
+      onImport(loaded);
     } catch (e) {
       setError(
         e instanceof SyntaxError
@@ -96,7 +105,9 @@ export function App() {
           : playing
             ? 'Playing'
             : 'Paused';
-  const viewport = <Dungeon frame={frame} fog={fog} model={run.model} />;
+  const viewport = visible ? (
+    <Dungeon frame={frame} fog={fog} model={run.model} />
+  ) : null;
   const controls = (
     <div className="transport">
       <button
@@ -155,42 +166,6 @@ export function App() {
   );
   return (
     <>
-      <header className="top">
-        <div className="navwrap">
-          <a className="brand" href="./" aria-label="DungeonBench home">
-            <Icon name="keep" size={29} />
-            <span>
-              Dungeon<span>Bench</span>
-            </span>
-          </a>
-          <nav aria-label="Main navigation">
-            <button
-              className="active"
-              aria-label="Replay viewer"
-              onClick={() => setLibrary(false)}
-            >
-              <Icon name="eye" />
-              <span className="navLong">Replay viewer</span>
-              <span className="navShort">Viewer</span>
-            </button>
-            <button aria-label="Run library" onClick={() => setLibrary(true)}>
-              <Icon name="book" />
-              <span className="navLong">Run library</span>
-              <span className="navShort">Library</span>
-            </button>
-          </nav>
-          <a
-            aria-label="GitHub repository"
-            className="repo"
-            href={repo}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Icon name="github" /> <span>GitHub</span>
-            <Icon name="arrow" size={12} />
-          </a>
-        </div>
-      </header>
       <main>
         <div className="pagehead">
           <div>
@@ -200,10 +175,16 @@ export function App() {
             <h1>Replay chamber</h1>
             <p>Every decision costs tokens.</p>
           </div>
-          <button className="outline" onClick={() => file.current?.click()}>
-            <Icon name="upload" size={15} />
-            Load replay
-          </button>
+          <div className="replayActions">
+            <button className="outline" onClick={() => setLibrary(true)}>
+              <Icon name="book" size={15} />
+              Run library
+            </button>
+            <button className="outline" onClick={() => file.current?.click()}>
+              <Icon name="upload" size={15} />
+              Load replay
+            </button>
+          </div>
         </div>
         <input
           ref={file}
@@ -449,21 +430,26 @@ export function App() {
             ×
           </button>
         </div>
-        <p>Scripted replays</p>
-        {demos.map((d) => (
+        <p>Available replays</p>
+        {libraryRuns.map((d, index) => (
           <button
             className="libraryEntry"
-            key={d.fixture}
+            key={index}
             onClick={() => select(d)}
           >
             <span>
               {d.title}
               <small>
-                {d.fixture} · {d.result.steps} actions
+                {d.model ?? d.source} · {d.result.steps} actions
               </small>
             </span>
             <span className={d.result.status === 'won' ? 'mint' : 'bad'}>
-              {d.result.status === 'won' ? 'Escaped' : 'Failed'} ›
+              {d.result.status === 'won'
+                ? 'Escaped'
+                : d.result.status === 'failed'
+                  ? 'Failed'
+                  : 'Stopped'}{' '}
+              ›
             </span>
           </button>
         ))}

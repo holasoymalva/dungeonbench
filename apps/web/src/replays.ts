@@ -1,4 +1,15 @@
 import {
+  budgets,
+  diagnostics,
+  recordedSpans,
+  publicReplay,
+  runSource,
+  strategy,
+  usage,
+  type TraceSpan,
+} from '@dungeonbench/benchmark/public';
+import type { RunRecord } from '@dungeonbench/agent-harness';
+import {
   replayRun,
   type ReplayFrame,
 } from '@dungeonbench/agent-harness/replay';
@@ -25,13 +36,19 @@ const count = z.number().int().nonnegative();
 const metadata = z.object({
   engineVersion: text,
   fixture: text,
+  harness: z.object({ strategy }).optional(),
+  harnessVersion: text.optional(),
+  runId: text.optional(),
+  conversationId: text.optional(),
+  diagnostics: diagnostics.optional(),
+  source: runSource.optional(),
   modelId: text.optional(),
   provider: text.optional(),
   benchmark: z
     .object({ source: z.enum(['provider', 'scripted', 'mock']) })
     .optional(),
-  configuration: z.object({ tokenBudget: count.optional() }).optional(),
-  usage: z.object({ totalTokens: count.nullable() }).optional(),
+  configuration: budgets.optional(),
+  usage: usage.optional(),
   modelCalls: count.optional(),
   durationMs: z.number().nonnegative().optional(),
   reportedCost: z
@@ -108,14 +125,30 @@ function feedback(
 }
 
 export function loadReplay(input: unknown, scripted = false) {
-  const meta = metadata.safeParse(input);
+  const isPublic =
+    input !== null && typeof input === 'object' && 'publicVersion' in input;
+  const exported = isPublic ? publicReplay.parse(input) : null;
+  const raw = input as Partial<RunRecord> | null;
+  let spans: TraceSpan[] = [];
+  if (exported) spans = exported.spans ?? [];
+  else if (
+    Array.isArray(raw?.executionEvents) &&
+    raw.executionEvents.length <= 8192
+  ) {
+    try {
+      spans = recordedSpans(raw.executionEvents);
+    } catch {
+      /* Unsupported diagnostics leave gameplay available. */
+    }
+  }
+  const meta = metadata.safeParse(exported ?? input);
   if (!meta.success)
     throw new Error(
       'Choose a DungeonBench run JSON (up to 4,096 game events).',
     );
   const frames: Frame[] = [];
   const memory = new Map<string, VisibleCell>();
-  const { result } = replayRun(input, (frame) => {
+  const { result } = replayRun(exported ?? input, (frame) => {
     const { observation, events } = frame;
     for (const cell of observation.visible) {
       const key = cellId(cell.position.x, cell.position.y);
@@ -144,20 +177,51 @@ export function loadReplay(input: unknown, scripted = false) {
     });
   });
   const data = meta.data;
-  const fixture = frames[0]!.state.fixture;
+  const initial = frames[0]!.state;
+  const fixture = initial.fixture;
+  const source =
+    data.source ?? data.benchmark?.source ?? (scripted ? 'scripted' : null);
   return {
     frames,
     result,
     fixture,
     engineVersion: data.engineVersion,
     title: fixtureNames[fixture],
-    source: scripted
-      ? 'Scripted demo'
-      : data.benchmark?.source === 'mock'
-        ? 'Mock run'
-        : data.benchmark?.source === 'scripted'
-          ? 'Scripted run'
-          : 'Imported run',
+    source:
+      source === 'scripted'
+        ? scripted
+          ? 'Scripted demo'
+          : 'Scripted run'
+        : source === 'mock'
+          ? 'Mock run'
+          : source === 'provider'
+            ? 'Provider run'
+            : 'Imported run',
+    provenance: source,
+    budgeted:
+      data.configuration?.tokenBudget !== undefined &&
+      data.configuration.maxModelTurns !== undefined &&
+      data.configuration.timeoutMs !== undefined,
+    runId: data.runId ?? null,
+    conversationId: data.conversationId ?? null,
+    harness: data.harness?.strategy ?? null,
+    harnessVersion: data.harnessVersion ?? null,
+    usage: data.usage,
+    diagnostics: data.diagnostics,
+    spans,
+    matchKey: JSON.stringify([
+      data.engineVersion,
+      fixture,
+      initial.map,
+      initial.player,
+      initial.health,
+      initial.maxSteps,
+      data.configuration?.tokenBudget,
+      data.configuration?.maxModelTurns,
+      data.configuration?.timeoutMs,
+      source,
+      data.harnessVersion,
+    ]),
     model: data.modelId ?? null,
     provider: data.provider ?? null,
     tokens: data.usage?.totalTokens ?? null,
@@ -170,6 +234,28 @@ export function loadReplay(input: unknown, scripted = false) {
   };
 }
 export type Replay = ReturnType<typeof loadReplay>;
+export const compatible = (first: Replay, second: Replay) =>
+  first.matchKey === second.matchKey &&
+  (first.provenance === 'scripted' ||
+    (first.budgeted &&
+      second.budgeted &&
+      first.harnessVersion !== null &&
+      first.harness !== null &&
+      second.harness !== null));
+
+export function actionTimes(run: Replay) {
+  const offsets = [0];
+  if (run.durationMs === null || run.frames.length === 1) return null;
+  for (const span of run.spans) {
+    if (span.kind !== 'tool' || span.actionIndex == null) continue;
+    if (span.actionIndex !== offsets.length || span.startedAtMs === undefined)
+      return null;
+    const end = span.startedAtMs + span.durationMs;
+    if (end < offsets.at(-1)! || end > run.durationMs) return null;
+    offsets.push(end);
+  }
+  return offsets.length === run.frames.length ? offsets : null;
+}
 export const demos = [fork, easy, gallery].map((data) =>
   loadReplay(data, true),
 );

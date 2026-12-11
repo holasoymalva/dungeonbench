@@ -1,8 +1,10 @@
 {
   "schemaVersion": 1,
+  "publicVersion": 1,
+  "source": "scripted",
   "engineVersion": "0.2.0",
   "fixture": "easy",
-  "seed": "ember-watch",
+  "seed": "public-0",
   "configuration": {
     "actionBudget": 16
   },

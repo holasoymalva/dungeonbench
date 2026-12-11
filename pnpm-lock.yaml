@@ -61,6 +61,9 @@ importers:
       '@dungeonbench/agent-harness':
         specifier: workspace:*
         version: link:../../packages/agent-harness
+      '@dungeonbench/benchmark':
+        specifier: workspace:*
+        version: link:../../packages/benchmark
       '@dungeonbench/dungeon-engine':
         specifier: workspace:*
         version: link:../../packages/dungeon-engine

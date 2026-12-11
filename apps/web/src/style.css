@@ -904,3 +904,348 @@ dialog h2 {
     font-size: 10px;
   }
 }
+
+/* Phase 7 uses the chamber's existing stone, gold and monospace palette. */
+.navwrap {
+  gap: clamp(18px, 3vw, 48px);
+}
+.navwrap nav {
+  gap: clamp(12px, 2vw, 30px);
+}
+.navwrap nav a {
+  font: 500 11px var(--mono);
+  color: var(--soft);
+  display: flex;
+  align-items: center;
+  position: relative;
+  white-space: nowrap;
+}
+.navwrap nav a:hover,
+.navwrap nav a[aria-current] {
+  color: var(--gold);
+}
+.navwrap nav a[aria-current]::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--gold);
+  content: '';
+}
+.subview {
+  position: relative;
+  min-height: calc(100vh - 66px);
+  padding-top: 36px;
+}
+.viewintro {
+  margin-bottom: 25px;
+  padding-right: 135px;
+}
+.viewintro p,
+.sectionBlock p,
+.arenaMode p,
+.cohortDetails {
+  color: var(--soft);
+  font: 12px/1.7 var(--mono);
+  max-width: 86ch;
+}
+.viewActions {
+  position: absolute;
+  right: clamp(20px, 4.5vw, 78px);
+  top: 66px;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--mint);
+  font: 12px/1.6 var(--mono);
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.subview h2 {
+  font-size: 25px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.sectionBlock,
+.arenaTools {
+  padding: 16px 19px;
+  margin: 14px 0;
+}
+.sectionBlock p {
+  margin-top: 9px;
+}
+.sectionBlock .tableScroll {
+  margin-top: 10px;
+}
+.slotpick,
+.arenaGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.arenaGrid[data-runs='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.arenaCard .stage {
+  height: clamp(220px, 26vw, 380px);
+}
+.arenaCard h2 {
+  font-size: 20px;
+}
+.arenaCard .panelhead {
+  gap: 7px;
+  height: auto;
+  min-height: 44px;
+  padding-block: 8px;
+}
+.arenaCard .panelhead span {
+  font: 11px var(--mono);
+  flex: none;
+}
+.arenaMode {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.arenaMode p {
+  font-size: 11px;
+}
+.arenaPlayback {
+  margin: 12px 0;
+}
+.arenaStats {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 12px 15px;
+  color: var(--soft);
+  font: 11px/1.5 var(--mono);
+  border-top: 1px solid var(--edge);
+}
+.arenaStats strong {
+  display: block;
+  color: var(--pale);
+  font-size: 15px;
+}
+.runmeta {
+  padding: 0 15px 12px;
+  font: 10px var(--mono);
+  color: var(--gold);
+}
+.subview label {
+  font: 11px/1.5 var(--mono);
+  color: var(--soft);
+}
+.slotpick label,
+.traceSettings label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.subview select,
+.traceSettings input {
+  font: 11px/1.6 var(--mono);
+  background: #121516;
+  border: 1px solid #514a3a;
+  color: var(--pale);
+  padding: 6px 9px;
+  min-width: 0;
+  max-width: 100%;
+}
+.subview select:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+.cohortPicker {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.cohortDetails {
+  margin-bottom: 12px;
+}
+.tableScroll {
+  overflow: auto;
+}
+.subview table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  color: var(--pale);
+  font: 11px/1.55 var(--mono);
+}
+.subview th,
+.subview td {
+  padding: 10px 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--edge);
+}
+.subview th {
+  white-space: nowrap;
+  font-weight: 500;
+}
+.subview thead th {
+  color: var(--gold);
+}
+.subview th button {
+  background: none;
+  color: inherit;
+  padding: 0;
+  text-align: left;
+}
+.subview table small {
+  display: block;
+  color: var(--soft);
+  font-size: 10px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px 16px;
+  margin-top: 14px;
+  font: 11px/1.45 var(--mono);
+  color: var(--soft);
+}
+.facts strong {
+  display: block;
+  color: var(--pale);
+  margin-top: 4px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.traceSettings {
+  margin-top: 18px;
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.traceSettings label {
+  width: min(100%, 380px);
+}
+.spanTrack {
+  position: relative;
+  background: repeating-linear-gradient(90deg, #2e2e32 0 1px, #121416 1px 25%);
+  min-width: 125px;
+  height: 14px;
+}
+.spanTrack i {
+  position: absolute;
+  height: 100%;
+  min-width: 2px;
+  background: var(--gold);
+}
+.spanTrack .tool {
+  background: var(--mint);
+}
+.spanTrack i:not(.ok) {
+  background: var(--red);
+}
+.methodLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.methodLinks a,
+.subview footer a {
+  color: var(--gold);
+}
+@media (max-width: 900px) {
+  .navwrap {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 14px;
+    padding-top: 12px;
+  }
+  .navwrap nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    min-height: 42px;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .navwrap nav a {
+    font-size: 10px;
+  }
+  .subview {
+    padding-top: 22px;
+  }
+  .viewActions {
+    top: 43px;
+    right: 23px;
+  }
+  .arenaGrid[data-runs='3'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .navwrap nav {
+    gap: 14px;
+  }
+  .viewintro {
+    padding-right: 0;
+    margin-bottom: 13px;
+  }
+  .viewActions {
+    position: static;
+    float: right;
+    margin: 8px 0 8px 10px;
+  }
+  .viewActions + .notice {
+    clear: both;
+  }
+  .slotpick,
+  .arenaGrid[data-runs] {
+    grid-template-columns: 1fr;
+  }
+  .arenaCard .stage {
+    height: 230px;
+  }
+  .arenaPlayback {
+    flex-wrap: wrap;
+  }
+  .subview .sectionBlock,
+  .arenaTools {
+    padding: 12px;
+  }
+}
+.dungeonCanvas .mapError {
+  position: absolute;
+}
+@media (max-width: 520px) {
+  .navwrap nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 12px;
+    row-gap: 0;
+    padding-top: 3px;
+  }
+  .navwrap nav a {
+    min-height: 27px;
+  }
+}
+.replayActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 490px) {
+  .pagehead .replayActions .outline {
+    position: static;
+  }
+  .replayActions {
+    margin-top: 12px;
+  }
+}
+.arenaCard h2 small {
+  color: var(--gold);
+  font: 10px var(--mono);
+  margin-left: 4px;
+  white-space: nowrap;
+}

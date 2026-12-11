@@ -1,11 +1,14 @@
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { publicCatalog } from './public.js';
 import { replayRun, runDungeon } from '@dungeonbench/agent-harness';
 import { MockLanguageModelV4 } from 'ai/test';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   buildReport,
+  exportExperiment,
+  exportReplay,
   planExperiment,
   readExperiment,
   runExperiment,
@@ -494,5 +497,94 @@ describe('matched harness schedules and reports', () => {
           replayRun(run).result.status === 'won',
       ),
     ).toBe(true);
+  });
+});
+
+describe('public competition exports', () => {
+  it('replays the same game with a canonical seed and drops private fields', async () => {
+    const run = await exec(planExperiment(spec).cases[0]!, spec);
+    const privateSeed =
+      'secret text that must never leave the operator machine';
+    const traceId = 'a'.repeat(32);
+    const input = {
+      ...run,
+      seed: privateSeed,
+      telemetry: { ...run.telemetry, traceId, privateOrg: 'INTERNAL' },
+      privateData: 'INTERNAL',
+      executionEvents: run.executionEvents.map((event) => ({
+        ...event,
+        rawProviderError: 'INTERNAL',
+      })),
+    };
+    const output = exportReplay(input, 'mock');
+    const serialized = JSON.stringify(output);
+    expect(replayRun(output)).toEqual(replayRun(input));
+    expect(serialized).not.toContain(privateSeed);
+    expect(serialized).not.toContain('INTERNAL');
+    expect(serialized).not.toContain(traceId);
+    expect(output.source).toBe('mock');
+    expect(output.spans?.[0]?.startedAtMs).toEqual(expect.any(Number));
+    expect(output.spans?.some((span) => span.actionIndex === 1)).toBe(true);
+    const withTrace = exportReplay(input, 'provider', true);
+    expect(withTrace.telemetry?.traceId).toBe(traceId);
+    expect(withTrace.conversationId).toBe(run.conversationId);
+  });
+  it('keeps mock experiments out of the leaderboard and validates a provider-shaped report', async () => {
+    // Both branches execute only local mocks. The second exercises the provider catalog contract.
+    const phase = {
+      ...spec,
+      variants: [
+        {
+          id: 'baseline',
+          harness: {
+            strategy: 'baseline-v1' as const,
+            flags: {
+              showRemainingMeasuredTokens: false,
+              showRemainingModelTurns: false,
+            },
+          },
+        },
+        {
+          id: 'candidate',
+          harness: {
+            strategy: 'optimized-v1' as const,
+            flags: {
+              showRemainingMeasuredTokens: true,
+              showRemainingModelTurns: false,
+            },
+          },
+        },
+      ],
+    };
+    const mock = join(directory, 'mock');
+    const shape = join(directory, 'provider-shape');
+    for (const [target, source] of [
+      [mock, 'mock'],
+      [shape, 'provider'],
+    ] as const) {
+      await runExperiment({
+        directory: target,
+        source,
+        manifest: phase,
+        execute: exec,
+      });
+    }
+    const local = await exportExperiment(mock);
+    expect(local.report).toBeUndefined();
+    expect(local.runs.every((run) => run.source === 'mock')).toBe(true);
+    const catalog = await exportExperiment(shape);
+    expect(catalog.report?.recordedTrials).toBe(8);
+    expect(catalog.report?.comparisons[0]?.success.n).toBe(4);
+    expect(catalog.report?.models[0]?.invalidActions).toBe(0);
+    expect(
+      publicCatalog.safeParse({ ...catalog, runs: catalog.runs.slice(1) })
+        .success,
+    ).toBe(false);
+    expect(
+      publicCatalog.safeParse({
+        ...catalog,
+        runs: catalog.runs.map((run) => ({ ...run, source: 'scripted' })),
+      }).success,
+    ).toBe(false);
   });
 });

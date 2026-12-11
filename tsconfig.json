@@ -10,7 +10,8 @@
       "@dungeonbench/benchmark": ["packages/benchmark/src/index.ts"],
       "@dungeonbench/agent-harness/replay": [
         "packages/agent-harness/src/replay.ts"
-      ]
+      ],
+      "@dungeonbench/benchmark/public": ["packages/benchmark/src/public.ts"]
     },
     "jsx": "react-jsx"
   },

@@ -10,6 +10,7 @@ export function Dungeon(props: {
   const host = useRef<HTMLDivElement>(null);
   const latest = useRef(props);
   const scene = useRef<DungeonScene | null>(null);
+  const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
   useEffect(() => {
     latest.current = props;
@@ -21,7 +22,9 @@ export function Dungeon(props: {
     Promise.all([import('phaser'), import('./art/dungeon.js')])
       .then(([{ default: P }, { DungeonScene }]) => {
         if (closed || !host.current) return;
-        scene.current = new DungeonScene(latest.current);
+        scene.current = new DungeonScene(latest.current, () => {
+          if (!closed) setReady(true);
+        });
         game = new P.Game({
           type: P.CANVAS,
           parent: host.current,
@@ -61,6 +64,11 @@ export function Dungeon(props: {
         (props.fog ? 'Agent vision' : 'Spectator view')
       }
     >
+      {!ready && !error && (
+        <span className="mapError" role="status">
+          Drawing dungeon…
+        </span>
+      )}
       {error && (
         <span className="mapError">
           Map unavailable. Actions are available in the event stream.

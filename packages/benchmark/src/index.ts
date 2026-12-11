@@ -9,3 +9,4 @@ export type {
 export { runExperiment, readExperiment } from './runner.js';
 export type { BenchmarkArtifact, Snapshot } from './runner.js';
 export { buildReport, writeReport } from './report.js';
+export { exportExperiment, exportReplay } from './export.js';

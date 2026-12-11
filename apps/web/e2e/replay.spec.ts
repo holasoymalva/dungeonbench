@@ -45,6 +45,7 @@ test('reads local records offline, rejects edited results and preserves the last
   const file = page.getByLabel('Load run JSON');
   const trial = {
     ...easy,
+    source: 'mock',
     modelId: 'fixture-model',
     benchmark: { source: 'mock' },
     usage: { totalTokens: null },
@@ -90,4 +91,117 @@ test('opens the library and watches a failure on a narrow screen', async ({
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+
+test('compares offline recordings, seeks both maps and excludes the demos from rankings', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/#arena');
+  await expect(
+    page.getByRole('heading', { name: 'Battle Arena' }),
+  ).toBeVisible();
+  await expect(page.locator('.arenaCard canvas')).toHaveCount(2);
+  await context.setOffline(true);
+  await expect(
+    page.getByRole('option', { name: 'Recorded elapsed time' }),
+  ).toBeDisabled();
+  const slider = page.getByRole('slider', { name: 'Arena position' });
+  await slider.press('End');
+  await expect(page.locator('.arenaCard').first()).toContainText('Escaped');
+  await expect(page.locator('.arenaCard').last()).toContainText('Escaped');
+  await page.getByRole('button', { name: 'Restart' }).click();
+  await expect(slider).toHaveValue('0');
+  await page.getByRole('link', { name: 'Leaderboard' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'No verified provider results' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Observability' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'No agent traces loaded' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Methodology' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Methodology', exact: true }),
+  ).toBeVisible();
+});
+
+test('uses measured mock timing in the local waterfall and elapsed arena', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const { publicVersion, source, ...game } = easy;
+  expect(publicVersion).toBe(1);
+  expect(source).toBe('scripted');
+  const tools = game.gameEvents.filter((event) => event.type === 'action');
+  const run = {
+    ...game,
+    modelId: 'e2e-mock-knight',
+    provider: 'openai',
+    benchmark: { source: 'mock' },
+    harness: { strategy: 'baseline-v1' },
+    harnessVersion: '0.4.0',
+    configuration: {
+      ...game.configuration,
+      tokenBudget: 100,
+      maxModelTurns: 24,
+      timeoutMs: 5000,
+    },
+    usage: { inputTokens: 12, outputTokens: 4, totalTokens: 16 },
+    durationMs: 200,
+    modelCalls: 1,
+    executionEvents: [
+      { type: 'model_started', turn: 1, startedAtMs: 1, sentPromptBytes: 164 },
+      {
+        type: 'model_finished',
+        turn: 1,
+        durationMs: 6,
+        usage: { inputTokens: 12, outputTokens: 4, totalTokens: 16 },
+      },
+      ...tools.map((event, i) => ({
+        type: 'tool_call',
+        call: {
+          turn: 1,
+          name: event.action?.type,
+          outcome: i === 1 ? 'invalid_action' : 'ok',
+          durationMs: 2,
+          startedAtMs: 10 + i * 5,
+          actionIndex: i + 1,
+        },
+      })),
+    ],
+  };
+  const load = page.getByLabel('Load run JSON');
+  await load.setInputFiles({
+    name: 'mock-1.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(run)),
+  });
+  await expect(page.getByRole('heading', { name: run.modelId })).toBeVisible();
+  await load.setInputFiles({
+    name: 'mock-2.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ ...run, modelId: 'e2e-mock-second' })),
+  });
+  await expect(
+    page.getByRole('heading', { name: 'e2e-mock-second' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Observability' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Local trace waterfall' }),
+  ).toBeVisible();
+  await expect(page.getByText('12 / 4', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('Offsets from the run start', { exact: false }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Battle Arena' }).click();
+  await page
+    .getByLabel('Run 1', { exact: true })
+    .selectOption({ label: 'e2e-mock-knight · The Iron Passage · 5' });
+  await page
+    .getByLabel('Run 2', { exact: true })
+    .selectOption({ label: 'e2e-mock-second · The Iron Passage · 6' });
+  await page.getByLabel('Sync by').selectOption('elapsed');
+  await page.getByRole('slider', { name: 'Arena position' }).press('End');
+  await expect(page.locator('.arenaCard').first()).toContainText('Escaped');
 });

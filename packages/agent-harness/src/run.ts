@@ -76,6 +76,7 @@ export interface ToolCallRecord {
     | 'skipped'
     | 'infrastructure_error';
   traceCallId: string;
+  startedAtMs?: number;
   durationMs: number;
   actionIndex: number | null;
   remainingActions: number;
@@ -85,6 +86,7 @@ export interface ToolCallRecord {
 export type ExecutionEvent =
   | {
       type: 'model_started';
+      startedAtMs?: number;
       turn: number;
       maxOutputTokens: number;
       baselinePromptBytes: number;
@@ -334,6 +336,7 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
     modelCalls++;
     executionEvents.push({
       type: 'model_started',
+      startedAtMs: callStarted - started,
       turn,
       maxOutputTokens,
       baselinePromptBytes,
@@ -478,6 +481,7 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
         outcome: 'skipped',
         traceCallId: reported.id,
         durationMs: 0,
+        startedAtMs: toolStarted - started,
         actionIndex: null,
         remainingActions: state.maxSteps - state.steps,
       };

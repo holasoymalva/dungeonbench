@@ -34,4 +34,6 @@ The benchmark package expands versioned manifests into matched trials and layout
 
 React owns playback position, speed, the file picker and the accessible action log. Phaser draws the selected engine frame with original isometric stone tiles and pixel sprites. Movement is interpolated visually between recorded positions. Spectators can see the recorded layout. Agent vision uses the observations accumulated through the selected action, including inspected trap information. This switch is a viewer aid. The model boundary remains in the harness.
 
-The bundled artifacts are three hand-scripted game demonstrations. Local CLI and benchmark artifacts can supply recorded model identity, duration, tokens, costs and trace IDs. The viewer makes no requests to a provider or telemetry service and does not persist imported files.
+The bundled artifacts are four hand-scripted game demonstrations. Local CLI and benchmark artifacts can supply recorded model identity, duration, tokens, costs and trace IDs. The viewer makes no requests to a provider or telemetry service and does not persist imported files.
+
+The versioned public export pipeline reads and verifies private experiments through the benchmark package, replaces seeds with equivalent public seeds, and emits allowlisted replays and report statistics. The browser imports only the public contracts and shared replay verifier. Arena syncs reconstructed action frames. Observability reads the local event durations and optional relative offsets. The leaderboard operates on individual verified experiment catalogs.

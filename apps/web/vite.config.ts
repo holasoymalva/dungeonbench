@@ -8,6 +8,10 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: /^@dungeonbench\/benchmark\/public$/,
+        replacement: source('../../packages/benchmark/src/public.ts'),
+      },
+      {
         find: /^@dungeonbench\/agent-harness\/replay$/,
         replacement: source('../../packages/agent-harness/src/replay.ts'),
       },
