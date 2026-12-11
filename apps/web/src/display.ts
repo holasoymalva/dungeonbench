@@ -8,4 +8,12 @@ export const runLabel = (run: Replay) =>
   run.model ??
   (run.provenance === 'scripted' ? 'Scripted knight' : 'Recorded agent');
 export const status = (run: Replay) =>
-  ({ won: 'Escaped', failed: 'Failed', stopped: 'Stopped' })[run.result.status];
+  run.result.status === 'won'
+    ? 'Escaped'
+    : run.result.status === 'failed'
+      ? 'Failed'
+      : run.termination === 'provider_error'
+        ? 'Provider error'
+        : run.termination === 'token_budget'
+          ? 'Token budget exhausted'
+          : 'Stopped';

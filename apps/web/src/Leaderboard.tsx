@@ -55,7 +55,7 @@ export function Leaderboard({ reports }: { reports: PublicReport[] }) {
         <h1>Leaderboard</h1>
         <p>
           Measured provider results by experiment, with one sortable column per
-          metric.
+          metric. Provider errors and execution stops count as unsuccessful.
         </p>
       </div>
       {report && (
@@ -154,6 +154,23 @@ export function Leaderboard({ reports }: { reports: PublicReport[] }) {
                             {display}
                             {label === 'Harness' && row.variantId && (
                               <small>{row.variantId}</small>
+                            )}
+                            {label === 'Escape rate' && (
+                              <small>
+                                {[
+                                  row.providerFailures
+                                    ? `${row.providerFailures} provider error${row.providerFailures === 1 ? '' : 's'}`
+                                    : null,
+                                  row.gameFailures
+                                    ? `${row.gameFailures} game failure${row.gameFailures === 1 ? '' : 's'}`
+                                    : null,
+                                  row.otherStops
+                                    ? `${row.otherStops} other stop${row.otherStops === 1 ? '' : 's'}`
+                                    : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </small>
                             )}
                             {label === 'Median tokens' && (
                               <small>

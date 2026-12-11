@@ -161,6 +161,9 @@ export const publicReport = z
           recorded: count,
           successful: count,
           successRate: z.number().min(0).max(1).nullable(),
+          providerFailures: count.optional(),
+          gameFailures: count.optional(),
+          otherStops: count.optional(),
           invalidActions: count,
           allRuns: z.object({
             totalTokens: distribution,

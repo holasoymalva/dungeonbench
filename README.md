@@ -12,9 +12,9 @@
   </p>
 </div>
 
-[![Replay Chamber showing a pixel-art knight in The Cinder Keep, a rejected door action, and a replay timeline](docs/images/replay-chamber.png)](docs/images/replay-chamber.png)
+[![Replay Chamber showing a real OpenAI agent escaping The Iron Passage in 11 actions](docs/images/real-agent-replay.png)](docs/images/real-agent-replay.png)
 
-<p align="center"><em>The Cinder Keep · scripted replay · action 09 of 24</em></p>
+<p align="center"><em>The Iron Passage · real OpenAI pilot run · victory in 11 actions · trace ID blurred in this screenshot</em></p>
 
 DungeonBench is a reproducible benchmark for tool-using AI agents. A deterministic dungeon sets the rules. Agents get six tools, limited health and actions, and a token budget. Replay Chamber lets you inspect how those constraints shaped each run.
 
@@ -34,6 +34,8 @@ Open the URL printed by Vite. The app starts paused in **The Cinder Keep**. Step
 Prefer the terminal? Run `pnpm demo` for the scripted Easy escape in 12 actions.
 
 ## The application
+
+The app runs locally with no backend. These screens show both the real pilot above and bundled scripted recordings. The scripted runs are visual demos and are excluded from provider rankings.
 
 <table>
   <tr>
@@ -63,7 +65,7 @@ Prefer the terminal? Run `pnpm demo` for the scripted Easy escape in 12 actions.
 
 </details>
 
-The screenshots use bundled scripts and show the empty evidence states for provider rankings and traces. Provider data appears when you load a validated catalog. See the [frontend guide](docs/frontend.md) and [public replay format](docs/public-replays.md).
+The gallery screenshots use bundled scripts and show the empty evidence states for provider rankings and traces. Provider data appears when you load a validated catalog. See the [frontend guide](docs/frontend.md) and [public replay format](docs/public-replays.md).
 
 ## Run a model
 
@@ -104,23 +106,28 @@ Start with a dry run to inspect the frozen cases and model-call ceiling. Dry run
 
 ```sh
 pnpm build
-pnpm dungeonbench benchmark --config experiments/smoke.json --dry-run
-pnpm dungeonbench benchmark --config experiments/pilot.json --dry-run
+pnpm dungeonbench benchmark --config experiments/smoke-v2.json --dry-run
+pnpm dungeonbench benchmark --config experiments/pilot-v2.json --dry-run
 pnpm dungeonbench benchmark --config experiments/optimization-pilot.json --dry-run
 ```
 
-With provider credentials and approval for paid execution, start with the smoke manifest. After saving its trials, generate an operator report and a sanitized catalog for the browser.
+With provider credentials and approval for paid execution, start with the versioned smoke manifest. After saving its trials, generate an operator report and a sanitized catalog for the browser. The original manifests remain available as historical configurations.
 
 ```sh
-pnpm dungeonbench benchmark --config experiments/smoke.json
-pnpm dungeonbench report --experiment runs/experiments/smoke
-pnpm dungeonbench export --experiment runs/experiments/smoke --out runs/public-smoke.json
+pnpm dungeonbench benchmark --config experiments/smoke-v2.json
+pnpm dungeonbench report --experiment runs/experiments/smoke-v2
+pnpm dungeonbench export --experiment runs/experiments/smoke-v2 --out runs/public-smoke-v2.json
 ```
 
 Use **Load catalog** in the app to inspect the export. Re-running the benchmark command resumes the saved experiment. Matched comparisons hold the fixture, seed, budgets and repetition constant. `baseline-v1` preserves the original prompt. `optimized-v1` exposes experimental budget cues whose effects remain unmeasured in this repository. [Reproduction guide](docs/experiments.md) · [Benchmark methodology](docs/benchmark-methodology.md) · [Harness experiments](docs/harness-optimization.md)
 
-> [!NOTE]
-> All six experiment manifests have been validated in dry-run mode. Live provider measurements and remote Sentry ingestion remain pending. [Challenge evidence](docs/challenge-evidence.md) · [Evidence package and demo storyboard](evidence/phase-7/README.md)
+### A real pilot, with its limits visible
+
+[![Leaderboard for the six recorded pilot trials, showing one OpenAI escape, one other stop, and four provider errors](docs/images/real-pilot-leaderboard.png)](docs/images/real-pilot-leaderboard.png)
+
+The first six-trial pilot used the [versioned pilot-v2 manifest](experiments/pilot-v2.json). OpenAI escaped Easy and stopped on Fork after reaching its token budget. Anthropic and Google each returned a provider error before taking an action; their 0% rows **do not measure dungeon-solving ability**. The screenshot shows those failures explicitly. The raw trials and Sentry exports remain private under ignored `runs/`; the image is an actual local app capture, not a mock ranking. Six trials cannot establish a reliable model ranking.
+
+The earlier [smoke-v2 manifest](experiments/smoke-v2.json) produced a separate real OpenAI escape. Remote Sentry ingestion was verified for that run. [Benchmark methodology](docs/benchmark-methodology.md) · [Evidence package and demo storyboard](evidence/phase-7/README.md)
 
 ## Sentry Agent Tracing
 

@@ -1,0 +1,21 @@
+{
+  "experimentId": "smoke-v2",
+  "engineVersion": "0.2.0",
+  "harnessVersion": "0.4.0",
+  "models": [
+    {
+      "provider": "openai",
+      "modelId": "gpt-4.1-mini"
+    }
+  ],
+  "fixtures": ["easy"],
+  "seeds": ["demo-v1"],
+  "repetitions": 1,
+  "budgets": {
+    "tokenBudget": 30000,
+    "actionBudget": 16,
+    "maxModelTurns": 24,
+    "timeoutMs": 120000
+  },
+  "concurrency": 1
+}

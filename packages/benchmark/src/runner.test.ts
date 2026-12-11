@@ -576,6 +576,8 @@ describe('public competition exports', () => {
     expect(catalog.report?.recordedTrials).toBe(8);
     expect(catalog.report?.comparisons[0]?.success.n).toBe(4);
     expect(catalog.report?.models[0]?.invalidActions).toBe(0);
+    expect(catalog.report?.models[0]?.providerFailures).toBe(0);
+    expect(catalog.report?.models[0]?.otherStops).toBe(0);
     expect(
       publicCatalog.safeParse({ ...catalog, runs: catalog.runs.slice(1) })
         .success,

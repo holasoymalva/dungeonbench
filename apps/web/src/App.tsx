@@ -3,6 +3,7 @@ import { Dungeon } from './Dungeon.js';
 import { Icon } from './icons.js';
 import { actionText, demos, loadReplay, type Replay } from './replays.js';
 import { knight, cloakColor, sprite } from './art/sprites.js';
+import { status as runStatus } from './display.js';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 function Portrait({ model }: { model: string | null }) {
@@ -101,7 +102,7 @@ export function App({
       : state.status === 'failed'
         ? 'Failed'
         : index === final
-          ? 'Stopped'
+          ? runStatus(run)
           : playing
             ? 'Playing'
             : 'Paused';
@@ -305,7 +306,13 @@ export function App({
               <dl>
                 <div>
                   <dt>Playback</dt>
-                  <dd className={state.status === 'failed' ? 'bad' : 'mint'}>
+                  <dd
+                    className={
+                      index === final && run.result.status !== 'won'
+                        ? 'bad'
+                        : 'mint'
+                    }
+                  >
                     <b className="dot" />
                     {status}
                   </dd>
@@ -444,12 +451,7 @@ export function App({
               </small>
             </span>
             <span className={d.result.status === 'won' ? 'mint' : 'bad'}>
-              {d.result.status === 'won'
-                ? 'Escaped'
-                : d.result.status === 'failed'
-                  ? 'Failed'
-                  : 'Stopped'}{' '}
-              ›
+              {runStatus(d)} ›
             </span>
           </button>
         ))}
