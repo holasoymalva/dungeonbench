@@ -15,6 +15,7 @@
     "demo": "pnpm --filter @dungeonbench/cli... build && pnpm --filter @dungeonbench/cli demo",
     "dungeonbench": "node --env-file-if-exists=.env apps/cli/dist/main.js",
     "web": "pnpm --filter @dungeonbench/web dev",
+    "verify:site": "pnpm --filter @dungeonbench/web verify:site",
     "test:e2e": "pnpm --filter @dungeonbench/web test:e2e"
   },
   "devDependencies": {

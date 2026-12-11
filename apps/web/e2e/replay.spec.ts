@@ -205,3 +205,107 @@ test('uses measured mock timing in the local waterfall and elapsed arena', async
   await page.getByRole('slider', { name: 'Arena position' }).press('End');
   await expect(page.locator('.arenaCard').first()).toContainText('Escaped');
 });
+
+test('loads and sorts a validated catalog and keeps the leaderboard usable on mobile', async ({
+  page,
+  context,
+}) => {
+  // This provider-shaped fixture only exercises the browser contract.
+  // It has no provider calls and stays outside the shipped catalog.
+  const runs = ['test-higher-tokens', 'test-lower-tokens'].map(
+    (modelId, i) => ({
+      ...easy,
+      source: 'provider',
+      modelId,
+      provider: 'openai',
+      runId: `dc446dcb-f20a-4f4b-8550-a492a41d5f5${i}`,
+      harness: { strategy: 'baseline-v1' },
+      harnessVersion: '0.4.0',
+      usage: { totalTokens: i === 0 ? 50 : 20 },
+    }),
+  );
+  const catalog = {
+    publicVersion: 1,
+    kind: 'dungeonbench-catalog',
+    runs,
+    report: {
+      source: 'provider',
+      experimentId: 'test-browser-contract',
+      engineVersion: easy.engineVersion,
+      harnessVersion: '0.4.0',
+      plannedTrials: 2,
+      recordedTrials: 2,
+      distinctLayoutsPlanned: 1,
+      models: runs.map((run) => ({
+        provider: run.provider,
+        modelId: run.modelId,
+        variantId: null,
+        harness: run.harness,
+        planned: 1,
+        recorded: 1,
+        successful: 1,
+        successRate: 1,
+        invalidActions: 2,
+        allRuns: {
+          totalTokens: { n: 1, missing: 0, median: run.usage.totalTokens },
+          modelLatencyMs: { n: 0, missing: 1, median: null },
+          toolCalls: { n: 1, missing: 0, median: easy.result.steps },
+        },
+        allRunCost: { missing: 1, bySourceAndCurrency: [] },
+      })),
+      comparisons: [],
+    },
+  };
+  await page.goto('/#leaderboard');
+  await expect(
+    page.getByRole('heading', { name: 'No verified provider results' }),
+  ).toBeVisible();
+  await context.setOffline(true);
+  const upload = page.getByLabel('Load catalog JSON');
+  await upload.setInputFiles({
+    name: 'test-catalog.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(catalog)),
+  });
+  const rows = page.locator('tbody tr');
+  await expect(rows).toHaveCount(2);
+  await page.getByRole('button', { name: 'Median tokens' }).click();
+  await expect(rows.first()).toContainText('test-lower-tokens');
+  await upload.setInputFiles({
+    name: 'inconsistent-test-catalog.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ ...catalog, runs: runs.slice(1) })),
+  });
+  await expect(page.getByRole('status')).toContainText(
+    'do not match the provider report',
+  );
+  await expect(rows).toHaveCount(2);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const table = page.locator('.tableScroll');
+  expect(await table.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+    true,
+  );
+  for (const pageName of [
+    'Leaderboard',
+    'Battle Arena',
+    'Observability',
+    'Methodology',
+    'Replay Chamber',
+  ]) {
+    await page
+      .getByRole('navigation')
+      .getByRole('link', { name: pageName })
+      .click();
+    await expect(
+      page.getByRole('heading', {
+        name: new RegExp('^' + pageName + '$', 'i'),
+      }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});

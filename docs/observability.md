@@ -38,27 +38,35 @@ Local diagnostics count calls that repeat a previously executed normalized actio
 
 ## Smoke test with a real model and Sentry project
 
-Set the credentials in the shell or `.env`. Enable both content flags for a controlled transcript check.
+Configure `OPENAI_API_KEY` and `SENTRY_DSN` privately in the shell or `.env`. Review the [workload estimate](challenge-evidence.md#workload-and-spend-estimate) and obtain authorization for paid execution. Start with the checked-in smoke manifest. Keep prompt and response capture off unless the operator explicitly approves a controlled transcript test.
 
 ```sh
-pnpm install --frozen-lockfile
 pnpm build
-SENTRY_ENVIRONMENT=dungeonbench-smoke SENTRY_TRACES_SAMPLE_RATE=1.0 \
-  SENTRY_CAPTURE_PROMPTS=true SENTRY_CAPTURE_RESPONSES=true \
-  pnpm dungeonbench run --model openai/gpt-4.1-mini --fixture easy \
-  --seed demo-v1 --out runs/sentry-smoke.json
-pnpm dungeonbench replay runs/sentry-smoke.json
+pnpm dungeonbench benchmark --config experiments/smoke.json --dry-run
 ```
 
-The CLI writes a new record even if the model loses. Use a fresh output path for repeated tests. Verify remotely after a run with real credentials:
+After approval, run this single trial:
 
-1. Open **Explore → Agents** (AI Agents). Filter to the Node.js project and the `dungeonbench-smoke` environment. Find `DungeonBench`.
-2. In **Models**, check the returned model, per-call latency, and input, output, total and cached token counts when reported.
-3. In **Tools**, check that the model's chosen dungeon tools appear. Inspect a rejected action from a natural run to confirm its category and reason.
-4. Open the run trace from AI Spans. Check that the root matches the artifact trace ID and that its model and tool spans are siblings.
-5. In **Conversations**, search by the artifact conversation ID and open the Timeline and Transcript. Confirm that the model and tools belong to that run and that only opted-in safe content appears.
+```sh
+SENTRY_ENVIRONMENT=dungeonbench-smoke SENTRY_TRACES_SAMPLE_RATE=1.0 \
+  SENTRY_CAPTURE_PROMPTS=false SENTRY_CAPTURE_RESPONSES=false \
+  pnpm dungeonbench benchmark --config experiments/smoke.json
+pnpm dungeonbench replay runs/experiments/smoke/trials/*.json
+pnpm dungeonbench report --experiment runs/experiments/smoke
+pnpm dungeonbench export --experiment runs/experiments/smoke --out runs/public-smoke.json
+```
 
-These remote checks require access to a real model and Sentry project. Local tests use the real Sentry SDK with an in-memory transport and mock model calls.
+The run artifact under `runs/experiments/smoke/trials/` is the private source of record. In Replay Chamber, use **Load replay** on that file and compare the result, steps, final health and tool outcomes to the CLI. Record deviations and preserve the original file. Keep any trace and conversation IDs in the operator record until reviewed for disclosure.
+
+Verify remotely in the approved Sentry organization and Node.js project. Select the run time window and `dungeonbench-smoke` environment.
+
+1. **Dashboards → AI Agents → Overview.** Locate `DungeonBench` and the matching trace, then open **AI Spans**. The root is `gen_ai.invoke_agent`. Compare its trace ID and `dungeonbench.experiment_id=smoke` to the local record.
+2. **Models.** Check the recorded model, request durations, and measured input/output token counts. Compare per-turn values on `gen_ai.chat` with `model_finished` events. Treat Sentry's estimated cost separately from reported charges.
+3. **Tools.** Inspect the `gen_ai.execute_tool` spans and correlate the order and outcomes to `toolCalls`. When the game rejected a tool call, verify the recorded error category and reason. Capture an observed failure when one exists.
+4. **Conversations.** Search by the artifact's conversation ID and match the Timeline against the same run and trace. With content capture disabled, verify the correlation in the timeline.
+5. Capture screenshots that support the claims, then review for private organization or transcript details before publishing.
+
+Record each check as verified, missing, or not applicable with the run ID and time window. Local SDK test success and a completed flush are local observations. [Sentry AI Agents dashboards](https://docs.sentry.io/product/agents/dashboards/) · [Sentry Conversations](https://docs.sentry.io/product/agents/conversations/)
 
 ## Troubleshooting
 

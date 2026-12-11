@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "verify:site": "node scripts/verify-site.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

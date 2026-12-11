@@ -22,4 +22,4 @@ The waterfall uses monotonic time offsets recorded by the harness. For older art
 
 ## Artwork and licenses
 
-DungeonBench's sprites, fixtures, icon and isometric renderer were authored in this repository. Pixelify Sans and IBM Plex Mono are bundled under their respective SIL Open Font Licenses, included in `apps/web/public/licenses/`. The production dependency license inventory is emitted to `apps/web/dist/.vite/license.md`. DungeonBench is licensed under the [MIT License](../LICENSE).
+DungeonBench's sprites, fixtures, icon and isometric renderer were authored in this repository. Pixelify Sans and IBM Plex Mono are bundled under their respective SIL Open Font Licenses, included in `apps/web/public/licenses/`. The production dependency license inventory is emitted to `apps/web/dist/licenses/dependencies.md`. DungeonBench is licensed under the [MIT License](../LICENSE).
