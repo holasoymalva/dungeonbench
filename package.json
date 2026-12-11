@@ -10,9 +10,11 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "pnpm --filter @dungeonbench/cli... build",
-    "demo": "pnpm build && pnpm --filter @dungeonbench/cli demo",
-    "dungeonbench": "node --env-file-if-exists=.env apps/cli/dist/main.js"
+    "build": "pnpm --filter @dungeonbench/cli... build && pnpm --filter @dungeonbench/web build",
+    "demo": "pnpm --filter @dungeonbench/cli... build && pnpm --filter @dungeonbench/cli demo",
+    "dungeonbench": "node --env-file-if-exists=.env apps/cli/dist/main.js",
+    "web": "pnpm --filter @dungeonbench/web dev",
+    "test:e2e": "pnpm --filter @dungeonbench/web test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

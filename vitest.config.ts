@@ -5,6 +5,12 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: /^@dungeonbench\/agent-harness\/replay$/,
+        replacement: fileURLToPath(
+          new URL('./packages/agent-harness/src/replay.ts', import.meta.url),
+        ),
+      },
+      {
         find: /^@dungeonbench\/benchmark$/,
         replacement: fileURLToPath(
           new URL('./packages/benchmark/src/index.ts', import.meta.url),

@@ -1,13 +1,16 @@
-import { isDeepStrictEqual } from 'node:util';
+import equal from 'fast-deep-equal';
+import enginePackage from '@dungeonbench/dungeon-engine/package.json' with { type: 'json' };
 import {
   createGame,
+  observe,
+  type GameState,
+  type Observation,
   fixtureIds,
   legacyFixtureIds,
   step,
   type GameEvent,
 } from '@dungeonbench/dungeon-engine';
 import { z } from 'zod';
-import { engineVersion } from './run.js';
 
 const replaySchema = z.object({
   schemaVersion: z.literal(1),
@@ -25,7 +28,17 @@ const replaySchema = z.object({
   }),
 });
 
-export function replayRun(input: unknown) {
+export interface ReplayFrame {
+  state: GameState;
+  observation: Observation;
+  events: readonly GameEvent[];
+}
+
+/** The optional viewer consumes trusted frames. Discard them if verification fails. */
+export function replayRun(
+  input: unknown,
+  visit?: (frame: ReplayFrame) => void,
+) {
   const parsed = replaySchema.safeParse(input);
   if (!parsed.success) throw new Error('Invalid run file');
   const run = parsed.data;
@@ -33,7 +46,7 @@ export function replayRun(input: unknown) {
     run.engineVersion === '0.1.0' &&
     legacyFixtureIds.some((id) => id === run.fixture) &&
     run.configuration?.actionBudget === undefined;
-  if (run.engineVersion !== engineVersion && !legacy)
+  if (run.engineVersion !== enginePackage.version && !legacy)
     throw new Error(`Replay requires engine version ${run.engineVersion}`);
 
   let state = createGame(
@@ -41,6 +54,7 @@ export function replayRun(input: unknown) {
     run.seed,
     run.configuration?.actionBudget,
   );
+  visit?.({ state, observation: observe(state), events: [] });
   const events: GameEvent[] = [];
   for (const event of run.gameEvents) {
     if (event.type !== 'action') continue;
@@ -48,6 +62,7 @@ export function replayRun(input: unknown) {
       throw new Error('Replay contains an action after the game ended');
     const transition = step(state, event.action);
     state = transition.state;
+    visit?.(transition);
     events.push(...transition.events);
   }
   const result = {
@@ -55,10 +70,7 @@ export function replayRun(input: unknown) {
     steps: state.steps,
     health: state.health,
   };
-  if (
-    !isDeepStrictEqual(events, run.gameEvents) ||
-    !isDeepStrictEqual(result, run.result)
-  ) {
+  if (!equal(events, run.gameEvents) || !equal(result, run.result)) {
     throw new Error('Replay does not match the stored events or result');
   }
   return { events, result };

@@ -27,3 +27,11 @@ The harness prepares a fresh model request from the initial observation and a hi
 The run record separates engine events from execution events for model requests, reported usage, tool calls, and termination. Phase 3 uses a typed observer to start and close Sentry spans around the model and tool operations. The telemetry package has no engine dependency. Provider errors are recorded by category. In-progress runs are held in memory, and the CLI writes the record after the harness returns.
 
 The benchmark package expands versioned manifests into matched trials and layout hashes before execution. The CLI supplies provider clients and optional telemetry; the scheduler owns concurrency, resume, and atomic trial publication. Reporting reads those artifacts and does not call a model. See [experiments](experiments.md).
+
+## Static replay viewer
+
+`apps/web` builds a static React application with Vite. Both the CLI and the viewer use `replayRun`. Its browser-safe package entry point accepts an optional frame callback for the initial state and each transition. Both callers verify the regenerated event stream and terminal result using the same engine compatibility rules. The viewer publishes its frames only after verification succeeds. Model adapters, the solver and Sentry stay outside the web bundle.
+
+React owns playback position, speed, the file picker and the accessible action log. Phaser draws the selected engine frame with original isometric stone tiles and pixel sprites. Movement is interpolated visually between recorded positions. Spectators can see the recorded layout. Agent vision uses the observations accumulated through the selected action, including inspected trap information. This switch is a viewer aid. The model boundary remains in the harness.
+
+The bundled artifacts are three hand-scripted game demonstrations. Local CLI and benchmark artifacts can supply recorded model identity, duration, tokens, costs and trace IDs. The viewer makes no requests to a provider or telemetry service and does not persist imported files.

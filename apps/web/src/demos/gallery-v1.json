@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "0.2.0",
+  "fixture": "gallery-v1",
+  "seed": "ember-watch",
+  "configuration": {
+    "actionBudget": 6
+  },
+  "gameEvents": [
+    {
+      "type": "action",
+      "step": 1,
+      "action": {
+        "type": "look_around"
+      }
+    },
+    {
+      "type": "action",
+      "step": 2,
+      "action": {
+        "type": "move",
+        "direction": "south"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 2,
+      "to": {
+        "x": 1,
+        "y": 2
+      }
+    },
+    {
+      "type": "action",
+      "step": 3,
+      "action": {
+        "type": "move",
+        "direction": "south"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 3,
+      "to": {
+        "x": 1,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 4,
+      "action": {
+        "type": "pick_up"
+      }
+    },
+    {
+      "type": "key_picked_up",
+      "step": 4,
+      "at": {
+        "x": 1,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 5,
+      "action": {
+        "type": "move",
+        "direction": "north"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 5,
+      "to": {
+        "x": 1,
+        "y": 2
+      }
+    },
+    {
+      "type": "action",
+      "step": 6,
+      "action": {
+        "type": "move",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "invalid_action",
+      "step": 6,
+      "reason": "Wall"
+    },
+    {
+      "type": "failed",
+      "step": 6,
+      "reason": "step_budget"
+    }
+  ],
+  "result": {
+    "status": "failed",
+    "steps": 6,
+    "health": 2
+  }
+}

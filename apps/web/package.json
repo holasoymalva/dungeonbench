@@ -1,5 +1,28 @@
 {
   "name": "@dungeonbench/web",
   "version": "0.1.0",
-  "private": true
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@dungeonbench/dungeon-engine": "workspace:*",
+    "@dungeonbench/agent-harness": "workspace:*",
+    "@fontsource/pixelify-sans": "^5.2.0",
+    "@fontsource/ibm-plex-mono": "^5.2.0",
+    "phaser": "3.90.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "vite": "8.4.2"
+  }
 }

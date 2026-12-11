@@ -7,8 +7,17 @@
       "@dungeonbench/dungeon-engine": ["packages/dungeon-engine/src/index.ts"],
       "@dungeonbench/agent-harness": ["packages/agent-harness/src/index.ts"],
       "@dungeonbench/telemetry": ["packages/telemetry/src/index.ts"],
-      "@dungeonbench/benchmark": ["packages/benchmark/src/index.ts"]
-    }
+      "@dungeonbench/benchmark": ["packages/benchmark/src/index.ts"],
+      "@dungeonbench/agent-harness/replay": [
+        "packages/agent-harness/src/replay.ts"
+      ]
+    },
+    "jsx": "react-jsx"
   },
-  "include": ["apps/**/*.ts", "packages/**/*.ts", "vitest.config.ts"]
+  "include": [
+    "apps/**/*.ts",
+    "packages/**/*.ts",
+    "vitest.config.ts",
+    "apps/**/*.tsx"
+  ]
 }

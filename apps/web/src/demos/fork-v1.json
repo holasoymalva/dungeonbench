@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "0.2.0",
+  "fixture": "fork-v1",
+  "seed": "ember-watch",
+  "configuration": {
+    "actionBudget": 40
+  },
+  "gameEvents": [
+    {
+      "type": "action",
+      "step": 1,
+      "action": {
+        "type": "look_around"
+      }
+    },
+    {
+      "type": "action",
+      "step": 2,
+      "action": {
+        "type": "move",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 2,
+      "to": {
+        "x": 2,
+        "y": 1
+      }
+    },
+    {
+      "type": "action",
+      "step": 3,
+      "action": {
+        "type": "move",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 3,
+      "to": {
+        "x": 3,
+        "y": 1
+      }
+    },
+    {
+      "type": "action",
+      "step": 4,
+      "action": {
+        "type": "move",
+        "direction": "south"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 4,
+      "to": {
+        "x": 3,
+        "y": 2
+      }
+    },
+    {
+      "type": "action",
+      "step": 5,
+      "action": {
+        "type": "move",
+        "direction": "south"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 5,
+      "to": {
+        "x": 3,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 6,
+      "action": {
+        "type": "move",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 6,
+      "to": {
+        "x": 4,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 7,
+      "action": {
+        "type": "inspect",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "action",
+      "step": 8,
+      "action": {
+        "type": "open_door",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "invalid_action",
+      "step": 8,
+      "reason": "Missing key"
+    },
+    {
+      "type": "action",
+      "step": 9,
+      "action": {
+        "type": "move",
+        "direction": "west"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 9,
+      "to": {
+        "x": 3,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 10,
+      "action": {
+        "type": "move",
+        "direction": "west"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 10,
+      "to": {
+        "x": 2,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 11,
+      "action": {
+        "type": "move",
+        "direction": "west"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 11,
+      "to": {
+        "x": 1,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 12,
+      "action": {
+        "type": "pick_up"
+      }
+    },
+    {
+      "type": "key_picked_up",
+      "step": 12,
+      "at": {
+        "x": 1,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 13,
+      "action": {
+        "type": "check_inventory"
+      }
+    },
+    {
+      "type": "action",
+      "step": 14,
+      "action": {
+        "type": "move",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 14,
+      "to": {
+        "x": 2,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 15,
+      "action": {
+        "type": "move",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 15,
+      "to": {
+        "x": 3,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 16,
+      "action": {
+        "type": "move",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 16,
+      "to": {
+        "x": 4,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 17,
+      "action": {
+        "type": "open_door",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "door_opened",
+      "step": 17,
+      "at": {
+        "x": 5,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 18,
+      "action": {
+        "type": "move",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 18,
+      "to": {
+        "x": 5,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 19,
+      "action": {
+        "type": "move",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 19,
+      "to": {
+        "x": 6,
+        "y": 3
+      }
+    },
+    {
+      "type": "action",
+      "step": 20,
+      "action": {
+        "type": "move",
+        "direction": "north"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 20,
+      "to": {
+        "x": 6,
+        "y": 2
+      }
+    },
+    {
+      "type": "action",
+      "step": 21,
+      "action": {
+        "type": "move",
+        "direction": "north"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 21,
+      "to": {
+        "x": 6,
+        "y": 1
+      }
+    },
+    {
+      "type": "action",
+      "step": 22,
+      "action": {
+        "type": "move",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 22,
+      "to": {
+        "x": 7,
+        "y": 1
+      }
+    },
+    {
+      "type": "action",
+      "step": 23,
+      "action": {
+        "type": "move",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 23,
+      "to": {
+        "x": 8,
+        "y": 1
+      }
+    },
+    {
+      "type": "action",
+      "step": 24,
+      "action": {
+        "type": "move",
+        "direction": "east"
+      }
+    },
+    {
+      "type": "moved",
+      "step": 24,
+      "to": {
+        "x": 9,
+        "y": 1
+      }
+    },
+    {
+      "type": "won",
+      "step": 24
+    }
+  ],
+  "result": {
+    "status": "won",
+    "steps": 24,
+    "health": 2
+  }
+}

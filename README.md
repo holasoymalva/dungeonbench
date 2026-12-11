@@ -2,14 +2,33 @@
 
 **Every decision costs tokens.**
 
-DungeonBench is a reproducible benchmark for autonomous agents navigating a dungeon under a limited budget. DungeonBench ships a deterministic TypeScript environment, a scripted terminal demo, and an autonomous agent CLI with an experiment runner. The scripted demo and replay run locally without API keys.
+AI agents explore a deterministic dungeon with six tools, limited actions and a token budget. Watch a replay in the browser, or run a model from the CLI and inspect the decisions that led to its escape or failure.
+
+![The Cinder Keep in the DungeonBench replay viewer, showing a scripted knight, a rejected door action and the replay timeline](docs/images/replay-chamber.png)
 
 ## Quick start
 
 Use Node.js 22.13 or later and pnpm 11.5.0.
 
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
+pnpm web
+```
+
+Open the local URL printed by Vite. The viewer starts paused at action 9 of a scripted run through **The Cinder Keep**. Drag the timeline to the start, step backward to see the missing-key error, or select **Play**. **Run library** includes two escapes and an action-budget failure. **Spectator view** toggles the map to the cells the agent has observed so far.
+
+**Load replay** reads a CLI run or benchmark trial JSON locally. The viewer checks its events and final result against the engine before displaying it. Run tokens and duration refer to the whole imported run. A dash marks missing usage. Scripts have no model measurements. Imported files stay in browser memory until replaced or the page is closed.
+
+```sh
+pnpm --filter @dungeonbench/web build
+pnpm --filter @dungeonbench/web preview
+```
+
+Serve `apps/web/dist/` from a static host. The viewer bundles its fonts and artwork and requires no API keys or backend. Browser import limits are 4 MiB and 4,096 game events. Replay speed controls presentation time independently of provider latency.
+
+For the terminal demo:
+
+```sh
 pnpm demo
 ```
 
@@ -23,7 +42,14 @@ pnpm build
 pnpm format:check
 ```
 
-Use `pnpm install --frozen-lockfile` to install the versions recorded in the lockfile.
+To exercise the production viewer with Playwright:
+
+```sh
+pnpm --filter @dungeonbench/web exec playwright install chromium
+pnpm test:e2e
+```
+
+With an existing Google Chrome installation, use `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e`.
 
 ## Workspace
 
@@ -35,7 +61,8 @@ Use `pnpm install --frozen-lockfile` to install the versions recorded in the loc
 | `packages/telemetry`      | Optional Sentry Agent Tracing and Conversations integration                                                |
 | `packages/benchmark`      | Experiment planning, scheduling, and reporting                                                             |
 | `packages/shared`         | Reserved for shared contracts                                                                              |
-| `apps/api`, `apps/web`    | Reserved applications for serving runs and presenting them                                                 |
+| `apps/web`                | Static React replay viewer with a Phaser pixel-art renderer                                                |
+| `apps/api`                | Reserved for future serving needs                                                                          |
 
 See [architecture](docs/architecture.md), [benchmark design](docs/benchmark-design.md), and [engineering conventions](AGENTS.md).
 
