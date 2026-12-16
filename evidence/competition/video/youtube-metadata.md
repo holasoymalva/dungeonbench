@@ -20,7 +20,7 @@ In this 90-second demo:
 
 Links:
 
-- Live Demo (Static Replay Viewer — zero API keys needed): [INSERT VERCEL URL AFTER DEPLOYMENT]
+- Live Demo (Static Replay Viewer — zero API keys needed): https://holasoymalva.github.io/dungeonbench/
 - GitHub Repository: https://github.com/holasoymalva/dungeonbench
 - DEV.to Challenge Write-up: [INSERT DEV.TO URL AFTER PUBLICATION]
 

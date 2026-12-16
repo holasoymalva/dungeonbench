@@ -4,6 +4,7 @@
   <p><strong>Every decision costs tokens.</strong></p>
   <p>Same dungeon. Same limits. Different agents.<br>Watch AI agents explore, make mistakes, and spend their way to an escape.</p>
   <p>
+    <a href="https://holasoymalva.github.io/dungeonbench/">Live demo</a> ·
     <a href="#quick-start">Play a replay</a> ·
     <a href="#the-application">Explore the app</a> ·
     <a href="#run-a-model">Run a model</a> ·
