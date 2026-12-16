@@ -93,10 +93,22 @@ test('opens the library and watches a failure on a narrow screen', async ({
   ).toBe(true);
 });
 
+const emptyCatalogBody = JSON.stringify({
+  publicVersion: 1,
+  kind: 'dungeonbench-catalog',
+  runs: [],
+});
+
 test('compares offline recordings, seeks both maps and excludes the demos from rankings', async ({
   page,
   context,
 }) => {
+  await page.route('**/data/catalog.json', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: emptyCatalogBody,
+    }),
+  );
   await page.goto('/#arena');
   await expect(
     page.getByRole('heading', { name: 'Battle Arena' }),
@@ -129,6 +141,12 @@ test('compares offline recordings, seeks both maps and excludes the demos from r
 test('uses measured mock timing in the local waterfall and elapsed arena', async ({
   page,
 }) => {
+  await page.route('**/data/catalog.json', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: emptyCatalogBody,
+    }),
+  );
   await page.goto('/');
   const { publicVersion, source, ...game } = easy;
   expect(publicVersion).toBe(1);
@@ -256,6 +274,12 @@ test('loads and sorts a validated catalog and keeps the leaderboard usable on mo
       comparisons: [],
     },
   };
+  await page.route('**/data/catalog.json', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: emptyCatalogBody,
+    }),
+  );
   await page.goto('/#leaderboard');
   await expect(
     page.getByRole('heading', { name: 'No verified provider results' }),

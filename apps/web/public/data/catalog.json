@@ -1,5 +1,3348 @@
 {
   "publicVersion": 1,
   "kind": "dungeonbench-catalog",
-  "runs": []
+  "runs": [
+    {
+      "schemaVersion": 1,
+      "publicVersion": 1,
+      "source": "provider",
+      "engineVersion": "0.2.0",
+      "fixture": "fork-v1",
+      "seed": "public-0",
+      "configuration": {
+        "actionBudget": 40,
+        "tokenBudget": 30000,
+        "maxModelTurns": 24,
+        "timeoutMs": 120000
+      },
+      "gameEvents": [
+        {
+          "type": "action",
+          "step": 1,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 2,
+          "action": {
+            "type": "move",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 2,
+          "to": {
+            "x": 2,
+            "y": 1
+          }
+        },
+        {
+          "type": "action",
+          "step": 3,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 4,
+          "action": {
+            "type": "move",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 4,
+          "to": {
+            "x": 3,
+            "y": 1
+          }
+        },
+        {
+          "type": "action",
+          "step": 5,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 6,
+          "action": {
+            "type": "inspect",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "action",
+          "step": 7,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 7,
+          "to": {
+            "x": 3,
+            "y": 2
+          }
+        },
+        {
+          "type": "action",
+          "step": 8,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 9,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 9,
+          "to": {
+            "x": 3,
+            "y": 3
+          }
+        },
+        {
+          "type": "action",
+          "step": 10,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 11,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 11,
+          "to": {
+            "x": 3,
+            "y": 4
+          }
+        },
+        {
+          "type": "action",
+          "step": 12,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 13,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 13,
+          "to": {
+            "x": 3,
+            "y": 5
+          }
+        },
+        {
+          "type": "action",
+          "step": 14,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 15,
+          "action": {
+            "type": "move",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 15,
+          "to": {
+            "x": 4,
+            "y": 5
+          }
+        },
+        {
+          "type": "trap_triggered",
+          "step": 15,
+          "at": {
+            "x": 4,
+            "y": 5
+          },
+          "damage": 1
+        },
+        {
+          "type": "action",
+          "step": 16,
+          "action": {
+            "type": "inspect",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "action",
+          "step": 17,
+          "action": {
+            "type": "move",
+            "direction": "west"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 17,
+          "to": {
+            "x": 3,
+            "y": 5
+          }
+        },
+        {
+          "type": "action",
+          "step": 18,
+          "action": {
+            "type": "move",
+            "direction": "north"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 18,
+          "to": {
+            "x": 3,
+            "y": 4
+          }
+        }
+      ],
+      "result": {
+        "status": "stopped",
+        "steps": 18,
+        "health": 1
+      },
+      "runId": "dbeb8ad4-0e00-4573-b8bd-62193ab46465",
+      "harness": {
+        "strategy": "baseline-v1",
+        "flags": {
+          "showRemainingModelTurns": false,
+          "showRemainingMeasuredTokens": false,
+          "compactHistory": false
+        }
+      },
+      "variantId": "baseline",
+      "provider": "openai",
+      "modelId": "gpt-4.1-mini",
+      "harnessVersion": "0.4.0",
+      "durationMs": 16119.493333,
+      "modelCalls": 18,
+      "usage": {
+        "inputTokens": 29770,
+        "outputTokens": 250,
+        "totalTokens": 30020
+      },
+      "terminationReason": "token_budget",
+      "diagnostics": {
+        "repeatedToolCalls": 11,
+        "repeatedObservations": 7,
+        "movementCycles": 2,
+        "promptGrowthBytes": 7886,
+        "inputTokenGrowth": 2484
+      },
+      "spans": [
+        {
+          "kind": "model",
+          "turn": 1,
+          "durationMs": 1738.350292,
+          "startedAtMs": 2.0304160000000024,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 386,
+            "outputTokens": 11,
+            "totalTokens": 397
+          },
+          "promptBytes": 773
+        },
+        {
+          "kind": "tool",
+          "turn": 1,
+          "durationMs": 0.3184999999998581,
+          "startedAtMs": 1742.3975,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 1
+        },
+        {
+          "kind": "model",
+          "turn": 2,
+          "durationMs": 884.9479999999999,
+          "startedAtMs": 1743.094,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 520,
+            "outputTokens": 13,
+            "totalTokens": 533
+          },
+          "promptBytes": 1193
+        },
+        {
+          "kind": "tool",
+          "turn": 2,
+          "durationMs": 0.15354200000001583,
+          "startedAtMs": 2628.927416,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 2
+        },
+        {
+          "kind": "model",
+          "turn": 3,
+          "durationMs": 1009.6057919999998,
+          "startedAtMs": 2629.398416,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 656,
+            "outputTokens": 11,
+            "totalTokens": 667
+          },
+          "promptBytes": 1626
+        },
+        {
+          "kind": "tool",
+          "turn": 3,
+          "durationMs": 0.13129099999969185,
+          "startedAtMs": 3639.531625,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 3
+        },
+        {
+          "kind": "model",
+          "turn": 4,
+          "durationMs": 664.7484999999997,
+          "startedAtMs": 3639.99575,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 790,
+            "outputTokens": 13,
+            "totalTokens": 803
+          },
+          "promptBytes": 2047
+        },
+        {
+          "kind": "tool",
+          "turn": 4,
+          "durationMs": 0.12166699999943376,
+          "startedAtMs": 4305.469541,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 4
+        },
+        {
+          "kind": "model",
+          "turn": 5,
+          "durationMs": 1329.666083,
+          "startedAtMs": 4305.9668329999995,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 926,
+            "outputTokens": 41,
+            "totalTokens": 967
+          },
+          "promptBytes": 2481
+        },
+        {
+          "kind": "tool",
+          "turn": 5,
+          "durationMs": 0.09066600000005565,
+          "startedAtMs": 5636.307,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 5
+        },
+        {
+          "kind": "tool",
+          "turn": 5,
+          "durationMs": 0.07479199999943376,
+          "startedAtMs": 5636.537666,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 6
+        },
+        {
+          "kind": "model",
+          "turn": 6,
+          "durationMs": 1023.6442499999994,
+          "startedAtMs": 5636.823333,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1221,
+            "outputTokens": 13,
+            "totalTokens": 1234
+          },
+          "promptBytes": 3420
+        },
+        {
+          "kind": "tool",
+          "turn": 6,
+          "durationMs": 0.07141600000068138,
+          "startedAtMs": 6660.737125,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 7
+        },
+        {
+          "kind": "model",
+          "turn": 7,
+          "durationMs": 927.1397500000003,
+          "startedAtMs": 6661.0166659999995,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1357,
+            "outputTokens": 11,
+            "totalTokens": 1368
+          },
+          "promptBytes": 3854
+        },
+        {
+          "kind": "tool",
+          "turn": 7,
+          "durationMs": 0.08899999999994179,
+          "startedAtMs": 7588.435416,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 8
+        },
+        {
+          "kind": "model",
+          "turn": 8,
+          "durationMs": 634.6697080000004,
+          "startedAtMs": 7588.687333,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1491,
+            "outputTokens": 13,
+            "totalTokens": 1504
+          },
+          "promptBytes": 4275
+        },
+        {
+          "kind": "tool",
+          "turn": 8,
+          "durationMs": 0.14808300000004238,
+          "startedAtMs": 8224.248333000001,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 9
+        },
+        {
+          "kind": "model",
+          "turn": 9,
+          "durationMs": 503.5537919999988,
+          "startedAtMs": 8224.651333000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1627,
+            "outputTokens": 11,
+            "totalTokens": 1638
+          },
+          "promptBytes": 4711
+        },
+        {
+          "kind": "tool",
+          "turn": 9,
+          "durationMs": 0.09033300000010058,
+          "startedAtMs": 8728.505583,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 10
+        },
+        {
+          "kind": "model",
+          "turn": 10,
+          "durationMs": 932.8437080000003,
+          "startedAtMs": 8728.966625000001,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1761,
+            "outputTokens": 13,
+            "totalTokens": 1774
+          },
+          "promptBytes": 5134
+        },
+        {
+          "kind": "tool",
+          "turn": 10,
+          "durationMs": 0.13174999999864667,
+          "startedAtMs": 9662.405916000002,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 11
+        },
+        {
+          "kind": "model",
+          "turn": 11,
+          "durationMs": 570.3162909999992,
+          "startedAtMs": 9662.818500000001,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1897,
+            "outputTokens": 11,
+            "totalTokens": 1908
+          },
+          "promptBytes": 5568
+        },
+        {
+          "kind": "tool",
+          "turn": 11,
+          "durationMs": 0.0768339999995078,
+          "startedAtMs": 10233.522166,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 12
+        },
+        {
+          "kind": "model",
+          "turn": 12,
+          "durationMs": 1237.6797910000005,
+          "startedAtMs": 10233.833125000001,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2031,
+            "outputTokens": 13,
+            "totalTokens": 2044
+          },
+          "promptBytes": 5989
+        },
+        {
+          "kind": "tool",
+          "turn": 12,
+          "durationMs": 0.07704199999898265,
+          "startedAtMs": 11471.817291000001,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 13
+        },
+        {
+          "kind": "model",
+          "turn": 13,
+          "durationMs": 622.7481669999997,
+          "startedAtMs": 11472.093583000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2167,
+            "outputTokens": 11,
+            "totalTokens": 2178
+          },
+          "promptBytes": 6424
+        },
+        {
+          "kind": "tool",
+          "turn": 13,
+          "durationMs": 0.0625,
+          "startedAtMs": 12095.062541000001,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 14
+        },
+        {
+          "kind": "model",
+          "turn": 14,
+          "durationMs": 653.8493340000005,
+          "startedAtMs": 12095.289541,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2301,
+            "outputTokens": 13,
+            "totalTokens": 2314
+          },
+          "promptBytes": 6846
+        },
+        {
+          "kind": "tool",
+          "turn": 14,
+          "durationMs": 0.22745800000120653,
+          "startedAtMs": 12749.699,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 15
+        },
+        {
+          "kind": "model",
+          "turn": 15,
+          "durationMs": 635.2511250000007,
+          "startedAtMs": 12750.200166,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2437,
+            "outputTokens": 13,
+            "totalTokens": 2450
+          },
+          "promptBytes": 7278
+        },
+        {
+          "kind": "tool",
+          "turn": 15,
+          "durationMs": 0.09708299999874725,
+          "startedAtMs": 13385.771250000002,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 16
+        },
+        {
+          "kind": "model",
+          "turn": 16,
+          "durationMs": 1245.1277090000003,
+          "startedAtMs": 13386.097041,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2598,
+            "outputTokens": 13,
+            "totalTokens": 2611
+          },
+          "promptBytes": 7791
+        },
+        {
+          "kind": "tool",
+          "turn": 16,
+          "durationMs": 0.03916700000081619,
+          "startedAtMs": 14631.371583,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 17
+        },
+        {
+          "kind": "model",
+          "turn": 17,
+          "durationMs": 801.6566250000014,
+          "startedAtMs": 14631.501666,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2734,
+            "outputTokens": 13,
+            "totalTokens": 2747
+          },
+          "promptBytes": 8225
+        },
+        {
+          "kind": "tool",
+          "turn": 17,
+          "durationMs": 0.032042000000728876,
+          "startedAtMs": 15433.308583,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 18
+        },
+        {
+          "kind": "model",
+          "turn": 18,
+          "durationMs": 685.3654589999987,
+          "startedAtMs": 15433.435291000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2870,
+            "outputTokens": 13,
+            "totalTokens": 2883
+          },
+          "promptBytes": 8659
+        },
+        {
+          "kind": "tool",
+          "turn": 18,
+          "durationMs": 0.0019160000010742806,
+          "startedAtMs": 16119.341875,
+          "name": "move",
+          "outcome": "skipped",
+          "actionIndex": null
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "publicVersion": 1,
+      "source": "provider",
+      "engineVersion": "0.2.0",
+      "fixture": "fork-v1",
+      "seed": "public-0",
+      "configuration": {
+        "actionBudget": 40,
+        "tokenBudget": 30000,
+        "maxModelTurns": 24,
+        "timeoutMs": 120000
+      },
+      "gameEvents": [
+        {
+          "type": "action",
+          "step": 1,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 2,
+          "action": {
+            "type": "move",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 2,
+          "to": {
+            "x": 2,
+            "y": 1
+          }
+        },
+        {
+          "type": "action",
+          "step": 3,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 4,
+          "action": {
+            "type": "move",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 4,
+          "to": {
+            "x": 3,
+            "y": 1
+          }
+        },
+        {
+          "type": "action",
+          "step": 5,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 6,
+          "action": {
+            "type": "inspect",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "action",
+          "step": 7,
+          "action": {
+            "type": "inspect",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "action",
+          "step": 8,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 8,
+          "to": {
+            "x": 3,
+            "y": 2
+          }
+        },
+        {
+          "type": "action",
+          "step": 9,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 10,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 10,
+          "to": {
+            "x": 3,
+            "y": 3
+          }
+        },
+        {
+          "type": "action",
+          "step": 11,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 12,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 12,
+          "to": {
+            "x": 3,
+            "y": 4
+          }
+        },
+        {
+          "type": "action",
+          "step": 13,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 14,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 14,
+          "to": {
+            "x": 3,
+            "y": 5
+          }
+        },
+        {
+          "type": "action",
+          "step": 15,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 16,
+          "action": {
+            "type": "inspect",
+            "direction": "north"
+          }
+        },
+        {
+          "type": "action",
+          "step": 17,
+          "action": {
+            "type": "inspect",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "action",
+          "step": 18,
+          "action": {
+            "type": "inspect",
+            "direction": "west"
+          }
+        },
+        {
+          "type": "action",
+          "step": 19,
+          "action": {
+            "type": "move",
+            "direction": "west"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 19,
+          "to": {
+            "x": 2,
+            "y": 5
+          }
+        },
+        {
+          "type": "action",
+          "step": 20,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 21,
+          "action": {
+            "type": "move",
+            "direction": "west"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 21,
+          "to": {
+            "x": 1,
+            "y": 5
+          }
+        },
+        {
+          "type": "action",
+          "step": 22,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 23,
+          "action": {
+            "type": "move",
+            "direction": "north"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 23,
+          "to": {
+            "x": 1,
+            "y": 4
+          }
+        },
+        {
+          "type": "action",
+          "step": 24,
+          "action": {
+            "type": "inspect",
+            "direction": "north"
+          }
+        },
+        {
+          "type": "action",
+          "step": 25,
+          "action": {
+            "type": "pick_up"
+          }
+        },
+        {
+          "type": "invalid_action",
+          "step": 25,
+          "reason": "No key here"
+        },
+        {
+          "type": "action",
+          "step": 26,
+          "action": {
+            "type": "move",
+            "direction": "north"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 26,
+          "to": {
+            "x": 1,
+            "y": 3
+          }
+        },
+        {
+          "type": "action",
+          "step": 27,
+          "action": {
+            "type": "pick_up"
+          }
+        },
+        {
+          "type": "key_picked_up",
+          "step": 27,
+          "at": {
+            "x": 1,
+            "y": 3
+          }
+        }
+      ],
+      "result": {
+        "status": "stopped",
+        "steps": 27,
+        "health": 2
+      },
+      "runId": "818e44fe-2768-4227-8862-cc0b699b6977",
+      "harness": {
+        "strategy": "optimized-v1",
+        "flags": {
+          "showRemainingModelTurns": false,
+          "showRemainingMeasuredTokens": false,
+          "compactHistory": true
+        }
+      },
+      "variantId": "optimized",
+      "provider": "openai",
+      "modelId": "gpt-4.1-mini",
+      "harnessVersion": "0.4.0",
+      "durationMs": 17178.930959,
+      "modelCalls": 24,
+      "usage": {
+        "inputTokens": 20068,
+        "outputTokens": 359,
+        "totalTokens": 20427
+      },
+      "terminationReason": "model_turn_limit",
+      "diagnostics": {
+        "repeatedToolCalls": 17,
+        "repeatedObservations": 10,
+        "movementCycles": 0,
+        "promptGrowthBytes": 2758,
+        "inputTokenGrowth": 879
+      },
+      "spans": [
+        {
+          "kind": "model",
+          "turn": 1,
+          "durationMs": 693.2268750000003,
+          "startedAtMs": 0.4049169999998412,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 386,
+            "outputTokens": 11,
+            "totalTokens": 397
+          },
+          "promptBytes": 773
+        },
+        {
+          "kind": "tool",
+          "turn": 1,
+          "durationMs": 0.04179199999998673,
+          "startedAtMs": 693.8551250000019,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 1
+        },
+        {
+          "kind": "model",
+          "turn": 2,
+          "durationMs": 1071.9827919999989,
+          "startedAtMs": 694.2435000000005,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 429,
+            "outputTokens": 13,
+            "totalTokens": 442
+          },
+          "promptBytes": 914
+        },
+        {
+          "kind": "tool",
+          "turn": 2,
+          "durationMs": 0.11200000000098953,
+          "startedAtMs": 1766.4738340000004,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 2
+        },
+        {
+          "kind": "model",
+          "turn": 3,
+          "durationMs": 542.4068750000006,
+          "startedAtMs": 1767.0464170000014,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 459,
+            "outputTokens": 11,
+            "totalTokens": 470
+          },
+          "promptBytes": 1012
+        },
+        {
+          "kind": "tool",
+          "turn": 3,
+          "durationMs": 0.0453750000015134,
+          "startedAtMs": 2309.6868749999994,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 3
+        },
+        {
+          "kind": "model",
+          "turn": 4,
+          "durationMs": 629.3934999999983,
+          "startedAtMs": 2309.914875000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 496,
+            "outputTokens": 13,
+            "totalTokens": 509
+          },
+          "promptBytes": 1116
+        },
+        {
+          "kind": "tool",
+          "turn": 4,
+          "durationMs": 0.05962499999805004,
+          "startedAtMs": 2939.5750000000007,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 4
+        },
+        {
+          "kind": "model",
+          "turn": 5,
+          "durationMs": 563.2648330000011,
+          "startedAtMs": 2939.851333999999,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 525,
+            "outputTokens": 11,
+            "totalTokens": 536
+          },
+          "promptBytes": 1215
+        },
+        {
+          "kind": "tool",
+          "turn": 5,
+          "durationMs": 0.11445800000001327,
+          "startedAtMs": 3503.6519169999992,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 5
+        },
+        {
+          "kind": "model",
+          "turn": 6,
+          "durationMs": 869.8738750000011,
+          "startedAtMs": 3504.2252499999995,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 568,
+            "outputTokens": 42,
+            "totalTokens": 610
+          },
+          "promptBytes": 1331
+        },
+        {
+          "kind": "tool",
+          "turn": 6,
+          "durationMs": 0.12874999999985448,
+          "startedAtMs": 4374.598291999999,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 6
+        },
+        {
+          "kind": "tool",
+          "turn": 6,
+          "durationMs": 0.06045799999992596,
+          "startedAtMs": 4374.9570840000015,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 7
+        },
+        {
+          "kind": "model",
+          "turn": 7,
+          "durationMs": 617.6288339999992,
+          "startedAtMs": 4375.302875000001,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 655,
+            "outputTokens": 13,
+            "totalTokens": 668
+          },
+          "promptBytes": 1623
+        },
+        {
+          "kind": "tool",
+          "turn": 7,
+          "durationMs": 0.0740829999995185,
+          "startedAtMs": 4993.249959000001,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 8
+        },
+        {
+          "kind": "model",
+          "turn": 8,
+          "durationMs": 701.4184590000004,
+          "startedAtMs": 4993.584125000001,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 659,
+            "outputTokens": 11,
+            "totalTokens": 670
+          },
+          "promptBytes": 1642
+        },
+        {
+          "kind": "tool",
+          "turn": 8,
+          "durationMs": 0.022916999998415122,
+          "startedAtMs": 5695.289875000002,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 9
+        },
+        {
+          "kind": "model",
+          "turn": 9,
+          "durationMs": 757.8672499999993,
+          "startedAtMs": 5695.3917089999995,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 696,
+            "outputTokens": 13,
+            "totalTokens": 709
+          },
+          "promptBytes": 1746
+        },
+        {
+          "kind": "tool",
+          "turn": 9,
+          "durationMs": 0.11420799999905284,
+          "startedAtMs": 6453.617542,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 10
+        },
+        {
+          "kind": "model",
+          "turn": 10,
+          "durationMs": 777.7029169999987,
+          "startedAtMs": 6454.046750000001,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 725,
+            "outputTokens": 11,
+            "totalTokens": 736
+          },
+          "promptBytes": 1847
+        },
+        {
+          "kind": "tool",
+          "turn": 10,
+          "durationMs": 0.10279199999786215,
+          "startedAtMs": 7232.232917000001,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 11
+        },
+        {
+          "kind": "model",
+          "turn": 11,
+          "durationMs": 816.8108339999999,
+          "startedAtMs": 7232.507750000001,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 774,
+            "outputTokens": 13,
+            "totalTokens": 787
+          },
+          "promptBytes": 1975
+        },
+        {
+          "kind": "tool",
+          "turn": 11,
+          "durationMs": 0.15799999999944703,
+          "startedAtMs": 8049.881167,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 12
+        },
+        {
+          "kind": "model",
+          "turn": 12,
+          "durationMs": 677.2339169999977,
+          "startedAtMs": 8050.483167000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 803,
+            "outputTokens": 11,
+            "totalTokens": 814
+          },
+          "promptBytes": 2072
+        },
+        {
+          "kind": "tool",
+          "turn": 12,
+          "durationMs": 0.11466700000164565,
+          "startedAtMs": 8728.206167,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 13
+        },
+        {
+          "kind": "model",
+          "turn": 13,
+          "durationMs": 560.5738339999989,
+          "startedAtMs": 8728.805625,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 840,
+            "outputTokens": 13,
+            "totalTokens": 853
+          },
+          "promptBytes": 2176
+        },
+        {
+          "kind": "tool",
+          "turn": 13,
+          "durationMs": 0.13045899999997346,
+          "startedAtMs": 9289.922125000001,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 14
+        },
+        {
+          "kind": "model",
+          "turn": 14,
+          "durationMs": 574.760374999998,
+          "startedAtMs": 9290.622167000001,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 869,
+            "outputTokens": 11,
+            "totalTokens": 880
+          },
+          "promptBytes": 2276
+        },
+        {
+          "kind": "tool",
+          "turn": 14,
+          "durationMs": 0.04583300000012969,
+          "startedAtMs": 9865.629541999999,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 15
+        },
+        {
+          "kind": "model",
+          "turn": 15,
+          "durationMs": 1140.6697910000003,
+          "startedAtMs": 9865.879959000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 912,
+            "outputTokens": 55,
+            "totalTokens": 967
+          },
+          "promptBytes": 2392
+        },
+        {
+          "kind": "tool",
+          "turn": 15,
+          "durationMs": 0.08433299999887822,
+          "startedAtMs": 11006.977084000002,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 16
+        },
+        {
+          "kind": "tool",
+          "turn": 15,
+          "durationMs": 0.060791000003519,
+          "startedAtMs": 11007.203958999999,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 17
+        },
+        {
+          "kind": "tool",
+          "turn": 15,
+          "durationMs": 0.056958000001031905,
+          "startedAtMs": 11007.438291999999,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 18
+        },
+        {
+          "kind": "model",
+          "turn": 16,
+          "durationMs": 614.2898749999986,
+          "startedAtMs": 11007.917625000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1030,
+            "outputTokens": 13,
+            "totalTokens": 1043
+          },
+          "promptBytes": 2790
+        },
+        {
+          "kind": "tool",
+          "turn": 16,
+          "durationMs": 0.056208000001788605,
+          "startedAtMs": 11622.490209,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 19
+        },
+        {
+          "kind": "model",
+          "turn": 17,
+          "durationMs": 794.3224999999984,
+          "startedAtMs": 11623.448,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1034,
+            "outputTokens": 11,
+            "totalTokens": 1045
+          },
+          "promptBytes": 2808
+        },
+        {
+          "kind": "tool",
+          "turn": 17,
+          "durationMs": 0.051874999997380655,
+          "startedAtMs": 12418.114292000002,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 20
+        },
+        {
+          "kind": "model",
+          "turn": 18,
+          "durationMs": 888.1434999999983,
+          "startedAtMs": 12418.411500000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1071,
+            "outputTokens": 13,
+            "totalTokens": 1084
+          },
+          "promptBytes": 2912
+        },
+        {
+          "kind": "tool",
+          "turn": 18,
+          "durationMs": 0.0913749999999709,
+          "startedAtMs": 13306.900667000002,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 21
+        },
+        {
+          "kind": "model",
+          "turn": 19,
+          "durationMs": 567.8186249999999,
+          "startedAtMs": 13307.208999999999,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1100,
+            "outputTokens": 11,
+            "totalTokens": 1111
+          },
+          "promptBytes": 3010
+        },
+        {
+          "kind": "tool",
+          "turn": 19,
+          "durationMs": 0.02425000000221189,
+          "startedAtMs": 13875.152624999999,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 22
+        },
+        {
+          "kind": "model",
+          "turn": 20,
+          "durationMs": 761.5667920000014,
+          "startedAtMs": 13875.316292,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1137,
+            "outputTokens": 13,
+            "totalTokens": 1150
+          },
+          "promptBytes": 3114
+        },
+        {
+          "kind": "tool",
+          "turn": 20,
+          "durationMs": 0.02883300000030431,
+          "startedAtMs": 14637.005709000001,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 23
+        },
+        {
+          "kind": "model",
+          "turn": 21,
+          "durationMs": 686.5356670000001,
+          "startedAtMs": 14637.245167000001,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1166,
+            "outputTokens": 13,
+            "totalTokens": 1179
+          },
+          "promptBytes": 3212
+        },
+        {
+          "kind": "tool",
+          "turn": 21,
+          "durationMs": 0.03575000000273576,
+          "startedAtMs": 15323.963749999999,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 24
+        },
+        {
+          "kind": "model",
+          "turn": 22,
+          "durationMs": 531.9786669999994,
+          "startedAtMs": 15324.15225,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1233,
+            "outputTokens": 10,
+            "totalTokens": 1243
+          },
+          "promptBytes": 3419
+        },
+        {
+          "kind": "tool",
+          "turn": 22,
+          "durationMs": 0.08016700000007404,
+          "startedAtMs": 15856.266625,
+          "name": "pick_up",
+          "outcome": "invalid_action",
+          "actionIndex": 25
+        },
+        {
+          "kind": "model",
+          "turn": 23,
+          "durationMs": 693.6604999999981,
+          "startedAtMs": 15856.518124999999,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1236,
+            "outputTokens": 13,
+            "totalTokens": 1249
+          },
+          "promptBytes": 3432
+        },
+        {
+          "kind": "tool",
+          "turn": 23,
+          "durationMs": 0.02716599999985192,
+          "startedAtMs": 16550.313584,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 26
+        },
+        {
+          "kind": "model",
+          "turn": 24,
+          "durationMs": 628.2783750000017,
+          "startedAtMs": 16550.470334,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1265,
+            "outputTokens": 10,
+            "totalTokens": 1275
+          },
+          "promptBytes": 3531
+        },
+        {
+          "kind": "tool",
+          "turn": 24,
+          "durationMs": 0.041125000003376044,
+          "startedAtMs": 17178.865917,
+          "name": "pick_up",
+          "outcome": "ok",
+          "actionIndex": 27
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "publicVersion": 1,
+      "source": "provider",
+      "engineVersion": "0.2.0",
+      "fixture": "fork-v1",
+      "seed": "public-1",
+      "configuration": {
+        "actionBudget": 40,
+        "tokenBudget": 30000,
+        "maxModelTurns": 24,
+        "timeoutMs": 120000
+      },
+      "gameEvents": [
+        {
+          "type": "action",
+          "step": 1,
+          "action": {
+            "type": "move",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 1,
+          "to": {
+            "x": 2,
+            "y": 1
+          }
+        },
+        {
+          "type": "action",
+          "step": 2,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 3,
+          "action": {
+            "type": "move",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 3,
+          "to": {
+            "x": 3,
+            "y": 1
+          }
+        },
+        {
+          "type": "action",
+          "step": 4,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 5,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 5,
+          "to": {
+            "x": 3,
+            "y": 2
+          }
+        },
+        {
+          "type": "action",
+          "step": 6,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 7,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 7,
+          "to": {
+            "x": 3,
+            "y": 3
+          }
+        },
+        {
+          "type": "action",
+          "step": 8,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 9,
+          "action": {
+            "type": "inspect",
+            "direction": "north"
+          }
+        },
+        {
+          "type": "action",
+          "step": 10,
+          "action": {
+            "type": "inspect",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "action",
+          "step": 11,
+          "action": {
+            "type": "inspect",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "action",
+          "step": 12,
+          "action": {
+            "type": "inspect",
+            "direction": "west"
+          }
+        },
+        {
+          "type": "action",
+          "step": 13,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 13,
+          "to": {
+            "x": 3,
+            "y": 4
+          }
+        },
+        {
+          "type": "action",
+          "step": 14,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 15,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 15,
+          "to": {
+            "x": 3,
+            "y": 5
+          }
+        },
+        {
+          "type": "action",
+          "step": 16,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 17,
+          "action": {
+            "type": "move",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 17,
+          "to": {
+            "x": 4,
+            "y": 5
+          }
+        },
+        {
+          "type": "action",
+          "step": 18,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 19,
+          "action": {
+            "type": "move",
+            "direction": "west"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 19,
+          "to": {
+            "x": 3,
+            "y": 5
+          }
+        },
+        {
+          "type": "action",
+          "step": 20,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 21,
+          "action": {
+            "type": "move",
+            "direction": "west"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 21,
+          "to": {
+            "x": 2,
+            "y": 5
+          }
+        },
+        {
+          "type": "action",
+          "step": 22,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 23,
+          "action": {
+            "type": "move",
+            "direction": "west"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 23,
+          "to": {
+            "x": 1,
+            "y": 5
+          }
+        },
+        {
+          "type": "action",
+          "step": 24,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 25,
+          "action": {
+            "type": "move",
+            "direction": "north"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 25,
+          "to": {
+            "x": 1,
+            "y": 4
+          }
+        },
+        {
+          "type": "action",
+          "step": 26,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 27,
+          "action": {
+            "type": "pick_up"
+          }
+        },
+        {
+          "type": "invalid_action",
+          "step": 27,
+          "reason": "No key here"
+        }
+      ],
+      "result": {
+        "status": "stopped",
+        "steps": 27,
+        "health": 2
+      },
+      "runId": "b828dee8-56b9-4d3f-916e-bc2e576c70c5",
+      "harness": {
+        "strategy": "optimized-v1",
+        "flags": {
+          "showRemainingModelTurns": false,
+          "showRemainingMeasuredTokens": false,
+          "compactHistory": true
+        }
+      },
+      "variantId": "optimized",
+      "provider": "openai",
+      "modelId": "gpt-4.1-mini",
+      "harnessVersion": "0.4.0",
+      "durationMs": 18142.247041000002,
+      "modelCalls": 24,
+      "usage": {
+        "inputTokens": 20363,
+        "outputTokens": 342,
+        "totalTokens": 20705
+      },
+      "terminationReason": "model_turn_limit",
+      "diagnostics": {
+        "repeatedToolCalls": 17,
+        "repeatedObservations": 13,
+        "movementCycles": 1,
+        "promptGrowthBytes": 2729,
+        "inputTokenGrowth": 876
+      },
+      "spans": [
+        {
+          "kind": "model",
+          "turn": 1,
+          "durationMs": 740.5848749999932,
+          "startedAtMs": 0.1845000000030268,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 386,
+            "outputTokens": 13,
+            "totalTokens": 399
+          },
+          "promptBytes": 773
+        },
+        {
+          "kind": "tool",
+          "turn": 1,
+          "durationMs": 0.026250000002619345,
+          "startedAtMs": 740.9001250000001,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 1
+        },
+        {
+          "kind": "model",
+          "turn": 2,
+          "durationMs": 1719.0126670000027,
+          "startedAtMs": 740.9859159999978,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 431,
+            "outputTokens": 11,
+            "totalTokens": 442
+          },
+          "promptBytes": 927
+        },
+        {
+          "kind": "tool",
+          "turn": 2,
+          "durationMs": 0.023666000000957865,
+          "startedAtMs": 2460.1203749999986,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 2
+        },
+        {
+          "kind": "model",
+          "turn": 3,
+          "durationMs": 711.3656659999979,
+          "startedAtMs": 2460.2106249999997,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 469,
+            "outputTokens": 13,
+            "totalTokens": 482
+          },
+          "promptBytes": 1030
+        },
+        {
+          "kind": "tool",
+          "turn": 3,
+          "durationMs": 0.027083000000857282,
+          "startedAtMs": 3171.705750000001,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 3
+        },
+        {
+          "kind": "model",
+          "turn": 4,
+          "durationMs": 1100.7927920000002,
+          "startedAtMs": 3171.8051659999983,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 498,
+            "outputTokens": 11,
+            "totalTokens": 509
+          },
+          "promptBytes": 1129
+        },
+        {
+          "kind": "tool",
+          "turn": 4,
+          "durationMs": 0.10074999999778811,
+          "startedAtMs": 4273.152041000001,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 4
+        },
+        {
+          "kind": "model",
+          "turn": 5,
+          "durationMs": 555.2330419999998,
+          "startedAtMs": 4273.538541000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 541,
+            "outputTokens": 13,
+            "totalTokens": 554
+          },
+          "promptBytes": 1245
+        },
+        {
+          "kind": "tool",
+          "turn": 5,
+          "durationMs": 0.10437499999534339,
+          "startedAtMs": 4829.359166000002,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 5
+        },
+        {
+          "kind": "model",
+          "turn": 6,
+          "durationMs": 715.0485830000034,
+          "startedAtMs": 4829.777957999999,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 570,
+            "outputTokens": 11,
+            "totalTokens": 581
+          },
+          "promptBytes": 1343
+        },
+        {
+          "kind": "tool",
+          "turn": 6,
+          "durationMs": 0.03979099999560276,
+          "startedAtMs": 5545.017500000002,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 6
+        },
+        {
+          "kind": "model",
+          "turn": 7,
+          "durationMs": 583.9248750000042,
+          "startedAtMs": 5545.178332999996,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 607,
+            "outputTokens": 13,
+            "totalTokens": 620
+          },
+          "promptBytes": 1447
+        },
+        {
+          "kind": "tool",
+          "turn": 7,
+          "durationMs": 0.11924999999610009,
+          "startedAtMs": 6129.545291000002,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 7
+        },
+        {
+          "kind": "model",
+          "turn": 8,
+          "durationMs": 524.5081250000003,
+          "startedAtMs": 6130.018833000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 636,
+            "outputTokens": 11,
+            "totalTokens": 647
+          },
+          "promptBytes": 1548
+        },
+        {
+          "kind": "tool",
+          "turn": 8,
+          "durationMs": 0.10375000000203727,
+          "startedAtMs": 6654.938290999999,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 8
+        },
+        {
+          "kind": "model",
+          "turn": 9,
+          "durationMs": 1249.6496249999982,
+          "startedAtMs": 6655.855499999998,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 685,
+            "outputTokens": 68,
+            "totalTokens": 753
+          },
+          "promptBytes": 1676
+        },
+        {
+          "kind": "tool",
+          "turn": 9,
+          "durationMs": 0.11029199999757111,
+          "startedAtMs": 7906.015458000002,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 9
+        },
+        {
+          "kind": "tool",
+          "turn": 9,
+          "durationMs": 0.1217079999987618,
+          "startedAtMs": 7906.321333,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 10
+        },
+        {
+          "kind": "tool",
+          "turn": 9,
+          "durationMs": 0.10616700000537094,
+          "startedAtMs": 7906.604915999997,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 11
+        },
+        {
+          "kind": "tool",
+          "turn": 9,
+          "durationMs": 0.0768339999995078,
+          "startedAtMs": 7906.877290999997,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 12
+        },
+        {
+          "kind": "model",
+          "turn": 10,
+          "durationMs": 660.4217919999937,
+          "startedAtMs": 7907.369333000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 834,
+            "outputTokens": 13,
+            "totalTokens": 847
+          },
+          "promptBytes": 2181
+        },
+        {
+          "kind": "tool",
+          "turn": 10,
+          "durationMs": 0.11762500000622822,
+          "startedAtMs": 8568.237415999996,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 13
+        },
+        {
+          "kind": "model",
+          "turn": 11,
+          "durationMs": 993.8012079999971,
+          "startedAtMs": 8568.764333,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 838,
+            "outputTokens": 11,
+            "totalTokens": 849
+          },
+          "promptBytes": 2199
+        },
+        {
+          "kind": "tool",
+          "turn": 11,
+          "durationMs": 0.10274999999819556,
+          "startedAtMs": 9562.989083,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 14
+        },
+        {
+          "kind": "model",
+          "turn": 12,
+          "durationMs": 572.055124999999,
+          "startedAtMs": 9563.532375000003,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 875,
+            "outputTokens": 13,
+            "totalTokens": 888
+          },
+          "promptBytes": 2303
+        },
+        {
+          "kind": "tool",
+          "turn": 12,
+          "durationMs": 0.04933300000266172,
+          "startedAtMs": 10135.796833,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 15
+        },
+        {
+          "kind": "model",
+          "turn": 13,
+          "durationMs": 579.6012090000004,
+          "startedAtMs": 10136.059541000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 904,
+            "outputTokens": 11,
+            "totalTokens": 915
+          },
+          "promptBytes": 2403
+        },
+        {
+          "kind": "tool",
+          "turn": 13,
+          "durationMs": 0.10979200000292622,
+          "startedAtMs": 10716.173582999996,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 16
+        },
+        {
+          "kind": "model",
+          "turn": 14,
+          "durationMs": 595.978833000001,
+          "startedAtMs": 10716.821833000002,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 947,
+            "outputTokens": 13,
+            "totalTokens": 960
+          },
+          "promptBytes": 2519
+        },
+        {
+          "kind": "tool",
+          "turn": 14,
+          "durationMs": 0.07400000000052387,
+          "startedAtMs": 11313.102665999999,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 17
+        },
+        {
+          "kind": "model",
+          "turn": 15,
+          "durationMs": 628.158417000006,
+          "startedAtMs": 11313.469790999996,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 976,
+            "outputTokens": 11,
+            "totalTokens": 987
+          },
+          "promptBytes": 2615
+        },
+        {
+          "kind": "tool",
+          "turn": 15,
+          "durationMs": 0.1404580000016722,
+          "startedAtMs": 11942.183082999996,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 18
+        },
+        {
+          "kind": "model",
+          "turn": 16,
+          "durationMs": 639.0501250000016,
+          "startedAtMs": 11942.904833,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1007,
+            "outputTokens": 13,
+            "totalTokens": 1020
+          },
+          "promptBytes": 2707
+        },
+        {
+          "kind": "tool",
+          "turn": 16,
+          "durationMs": 0.08000000000174623,
+          "startedAtMs": 12582.1705,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 19
+        },
+        {
+          "kind": "model",
+          "turn": 17,
+          "durationMs": 596.1185410000035,
+          "startedAtMs": 12582.545624999999,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1036,
+            "outputTokens": 11,
+            "totalTokens": 1047
+          },
+          "promptBytes": 2807
+        },
+        {
+          "kind": "tool",
+          "turn": 17,
+          "durationMs": 0.07066699999995762,
+          "startedAtMs": 13179.081665999998,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 20
+        },
+        {
+          "kind": "model",
+          "turn": 18,
+          "durationMs": 742.1847500000003,
+          "startedAtMs": 13179.483207999998,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1063,
+            "outputTokens": 13,
+            "totalTokens": 1076
+          },
+          "promptBytes": 2893
+        },
+        {
+          "kind": "tool",
+          "turn": 18,
+          "durationMs": 0.1280830000032438,
+          "startedAtMs": 13922.231124999998,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 21
+        },
+        {
+          "kind": "model",
+          "turn": 19,
+          "durationMs": 737.9859590000051,
+          "startedAtMs": 13922.964915999997,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1092,
+            "outputTokens": 11,
+            "totalTokens": 1103
+          },
+          "promptBytes": 2990
+        },
+        {
+          "kind": "tool",
+          "turn": 19,
+          "durationMs": 0.04745800000091549,
+          "startedAtMs": 14661.188750000001,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 22
+        },
+        {
+          "kind": "model",
+          "turn": 20,
+          "durationMs": 764.216167000006,
+          "startedAtMs": 14661.445957999997,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1129,
+            "outputTokens": 13,
+            "totalTokens": 1142
+          },
+          "promptBytes": 3094
+        },
+        {
+          "kind": "tool",
+          "turn": 20,
+          "durationMs": 0.1295830000017304,
+          "startedAtMs": 15426.153624999999,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 23
+        },
+        {
+          "kind": "model",
+          "turn": 21,
+          "durationMs": 665.114916999999,
+          "startedAtMs": 15426.813290999999,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1158,
+            "outputTokens": 11,
+            "totalTokens": 1169
+          },
+          "promptBytes": 3192
+        },
+        {
+          "kind": "tool",
+          "turn": 21,
+          "durationMs": 0.05275000000256114,
+          "startedAtMs": 16092.189207999996,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 24
+        },
+        {
+          "kind": "model",
+          "turn": 22,
+          "durationMs": 672.0423749999973,
+          "startedAtMs": 16092.541375,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1195,
+            "outputTokens": 13,
+            "totalTokens": 1208
+          },
+          "promptBytes": 3296
+        },
+        {
+          "kind": "tool",
+          "turn": 22,
+          "durationMs": 0.026624999998603016,
+          "startedAtMs": 16764.703666,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 25
+        },
+        {
+          "kind": "model",
+          "turn": 23,
+          "durationMs": 725.3022920000003,
+          "startedAtMs": 16764.833458,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1224,
+            "outputTokens": 11,
+            "totalTokens": 1235
+          },
+          "promptBytes": 3394
+        },
+        {
+          "kind": "tool",
+          "turn": 23,
+          "durationMs": 0.02970900000218535,
+          "startedAtMs": 17490.272541,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 26
+        },
+        {
+          "kind": "model",
+          "turn": 24,
+          "durationMs": 651.5122919999994,
+          "startedAtMs": 17490.444291,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1262,
+            "outputTokens": 10,
+            "totalTokens": 1272
+          },
+          "promptBytes": 3502
+        },
+        {
+          "kind": "tool",
+          "turn": 24,
+          "durationMs": 0.04150000000663567,
+          "startedAtMs": 18142.162707999996,
+          "name": "pick_up",
+          "outcome": "invalid_action",
+          "actionIndex": 27
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "publicVersion": 1,
+      "source": "provider",
+      "engineVersion": "0.2.0",
+      "fixture": "fork-v1",
+      "seed": "public-1",
+      "configuration": {
+        "actionBudget": 40,
+        "tokenBudget": 30000,
+        "maxModelTurns": 24,
+        "timeoutMs": 120000
+      },
+      "gameEvents": [
+        {
+          "type": "action",
+          "step": 1,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 2,
+          "action": {
+            "type": "move",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 2,
+          "to": {
+            "x": 2,
+            "y": 1
+          }
+        },
+        {
+          "type": "action",
+          "step": 3,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 4,
+          "action": {
+            "type": "move",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 4,
+          "to": {
+            "x": 3,
+            "y": 1
+          }
+        },
+        {
+          "type": "action",
+          "step": 5,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 6,
+          "action": {
+            "type": "inspect",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "action",
+          "step": 7,
+          "action": {
+            "type": "inspect",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "action",
+          "step": 8,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 8,
+          "to": {
+            "x": 3,
+            "y": 2
+          }
+        },
+        {
+          "type": "action",
+          "step": 9,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 10,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 10,
+          "to": {
+            "x": 3,
+            "y": 3
+          }
+        },
+        {
+          "type": "action",
+          "step": 11,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 12,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 12,
+          "to": {
+            "x": 3,
+            "y": 4
+          }
+        },
+        {
+          "type": "action",
+          "step": 13,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 14,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 14,
+          "to": {
+            "x": 3,
+            "y": 5
+          }
+        },
+        {
+          "type": "action",
+          "step": 15,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 16,
+          "action": {
+            "type": "move",
+            "direction": "east"
+          }
+        },
+        {
+          "type": "moved",
+          "step": 16,
+          "to": {
+            "x": 4,
+            "y": 5
+          }
+        },
+        {
+          "type": "action",
+          "step": 17,
+          "action": {
+            "type": "look_around"
+          }
+        },
+        {
+          "type": "action",
+          "step": 18,
+          "action": {
+            "type": "move",
+            "direction": "south"
+          }
+        },
+        {
+          "type": "invalid_action",
+          "step": 18,
+          "reason": "Wall"
+        }
+      ],
+      "result": {
+        "status": "stopped",
+        "steps": 18,
+        "health": 2
+      },
+      "runId": "b9a391f4-659e-48fa-b9c9-700b47f4392f",
+      "harness": {
+        "strategy": "baseline-v1",
+        "flags": {
+          "showRemainingModelTurns": false,
+          "showRemainingMeasuredTokens": false,
+          "compactHistory": false
+        }
+      },
+      "variantId": "baseline",
+      "provider": "openai",
+      "modelId": "gpt-4.1-mini",
+      "harnessVersion": "0.4.0",
+      "durationMs": 11973.499833000002,
+      "modelCalls": 18,
+      "usage": {
+        "inputTokens": 29838,
+        "outputTokens": 247,
+        "totalTokens": 30085
+      },
+      "terminationReason": "token_budget",
+      "diagnostics": {
+        "repeatedToolCalls": 13,
+        "repeatedObservations": 9,
+        "movementCycles": 0,
+        "promptGrowthBytes": 7876,
+        "inputTokenGrowth": 2482
+      },
+      "spans": [
+        {
+          "kind": "model",
+          "turn": 1,
+          "durationMs": 676.4468750000015,
+          "startedAtMs": 0.15195800000219606,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 386,
+            "outputTokens": 11,
+            "totalTokens": 397
+          },
+          "promptBytes": 773
+        },
+        {
+          "kind": "tool",
+          "turn": 1,
+          "durationMs": 0.04237499999726424,
+          "startedAtMs": 676.8386660000033,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 1
+        },
+        {
+          "kind": "model",
+          "turn": 2,
+          "durationMs": 724.2065829999992,
+          "startedAtMs": 676.9809999999998,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 520,
+            "outputTokens": 13,
+            "totalTokens": 533
+          },
+          "promptBytes": 1193
+        },
+        {
+          "kind": "tool",
+          "turn": 2,
+          "durationMs": 0.03070799999841256,
+          "startedAtMs": 1401.348125000004,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 2
+        },
+        {
+          "kind": "model",
+          "turn": 3,
+          "durationMs": 536.5090419999979,
+          "startedAtMs": 1401.4489160000012,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 656,
+            "outputTokens": 11,
+            "totalTokens": 667
+          },
+          "promptBytes": 1626
+        },
+        {
+          "kind": "tool",
+          "turn": 3,
+          "durationMs": 0.06004200000461424,
+          "startedAtMs": 1938.2046659999978,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 3
+        },
+        {
+          "kind": "model",
+          "turn": 4,
+          "durationMs": 648.6624589999992,
+          "startedAtMs": 1938.419041000001,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 790,
+            "outputTokens": 13,
+            "totalTokens": 803
+          },
+          "promptBytes": 2047
+        },
+        {
+          "kind": "tool",
+          "turn": 4,
+          "durationMs": 0.027333999998518266,
+          "startedAtMs": 2587.2044160000005,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 4
+        },
+        {
+          "kind": "model",
+          "turn": 5,
+          "durationMs": 537.1905420000039,
+          "startedAtMs": 2587.294915999999,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 926,
+            "outputTokens": 11,
+            "totalTokens": 937
+          },
+          "promptBytes": 2481
+        },
+        {
+          "kind": "tool",
+          "turn": 5,
+          "durationMs": 0.10325000000011642,
+          "startedAtMs": 3124.920291000002,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 5
+        },
+        {
+          "kind": "model",
+          "turn": 6,
+          "durationMs": 926.4277920000022,
+          "startedAtMs": 3125.3106659999976,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1060,
+            "outputTokens": 42,
+            "totalTokens": 1102
+          },
+          "promptBytes": 2903
+        },
+        {
+          "kind": "tool",
+          "turn": 6,
+          "durationMs": 0.03566600000340259,
+          "startedAtMs": 4051.8608749999985,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 6
+        },
+        {
+          "kind": "tool",
+          "turn": 6,
+          "durationMs": 0.015166999997745734,
+          "startedAtMs": 4051.939416000001,
+          "name": "inspect",
+          "outcome": "ok",
+          "actionIndex": 7
+        },
+        {
+          "kind": "model",
+          "turn": 7,
+          "durationMs": 573.4392079999961,
+          "startedAtMs": 4052.005333000001,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1382,
+            "outputTokens": 13,
+            "totalTokens": 1395
+          },
+          "promptBytes": 3936
+        },
+        {
+          "kind": "tool",
+          "turn": 7,
+          "durationMs": 0.02637500000128057,
+          "startedAtMs": 4625.565374999998,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 8
+        },
+        {
+          "kind": "model",
+          "turn": 8,
+          "durationMs": 903.7148330000055,
+          "startedAtMs": 4625.7562499999985,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1518,
+            "outputTokens": 11,
+            "totalTokens": 1529
+          },
+          "promptBytes": 4370
+        },
+        {
+          "kind": "tool",
+          "turn": 8,
+          "durationMs": 0.04504099999758182,
+          "startedAtMs": 5529.706375000002,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 9
+        },
+        {
+          "kind": "model",
+          "turn": 9,
+          "durationMs": 565.0847080000021,
+          "startedAtMs": 5529.931624999997,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1652,
+            "outputTokens": 13,
+            "totalTokens": 1665
+          },
+          "promptBytes": 4791
+        },
+        {
+          "kind": "tool",
+          "turn": 9,
+          "durationMs": 0.04420799999934388,
+          "startedAtMs": 6095.213374999999,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 10
+        },
+        {
+          "kind": "model",
+          "turn": 10,
+          "durationMs": 515.6909579999992,
+          "startedAtMs": 6095.367250000003,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1788,
+            "outputTokens": 11,
+            "totalTokens": 1799
+          },
+          "promptBytes": 5227
+        },
+        {
+          "kind": "tool",
+          "turn": 10,
+          "durationMs": 0.06216600000334438,
+          "startedAtMs": 6611.351499999997,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 11
+        },
+        {
+          "kind": "model",
+          "turn": 11,
+          "durationMs": 516.7490840000028,
+          "startedAtMs": 6611.561915999999,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 1922,
+            "outputTokens": 13,
+            "totalTokens": 1935
+          },
+          "promptBytes": 5650
+        },
+        {
+          "kind": "tool",
+          "turn": 11,
+          "durationMs": 0.04649999999674037,
+          "startedAtMs": 7128.522916000002,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 12
+        },
+        {
+          "kind": "model",
+          "turn": 12,
+          "durationMs": 567.0169580000002,
+          "startedAtMs": 7128.710583,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2058,
+            "outputTokens": 11,
+            "totalTokens": 2069
+          },
+          "promptBytes": 6084
+        },
+        {
+          "kind": "tool",
+          "turn": 12,
+          "durationMs": 0.03987500000221189,
+          "startedAtMs": 7695.915083,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 13
+        },
+        {
+          "kind": "model",
+          "turn": 13,
+          "durationMs": 659.3466249999983,
+          "startedAtMs": 7696.071958,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2192,
+            "outputTokens": 13,
+            "totalTokens": 2205
+          },
+          "promptBytes": 6505
+        },
+        {
+          "kind": "tool",
+          "turn": 13,
+          "durationMs": 0.04604200000176206,
+          "startedAtMs": 8355.592916000001,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 14
+        },
+        {
+          "kind": "model",
+          "turn": 14,
+          "durationMs": 527.8915830000042,
+          "startedAtMs": 8355.765874999997,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2328,
+            "outputTokens": 11,
+            "totalTokens": 2339
+          },
+          "promptBytes": 6940
+        },
+        {
+          "kind": "tool",
+          "turn": 14,
+          "durationMs": 0.02783400000043912,
+          "startedAtMs": 8883.779290999999,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 15
+        },
+        {
+          "kind": "model",
+          "turn": 15,
+          "durationMs": 861.6967919999952,
+          "startedAtMs": 8883.882083000004,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2462,
+            "outputTokens": 13,
+            "totalTokens": 2475
+          },
+          "promptBytes": 7362
+        },
+        {
+          "kind": "tool",
+          "turn": 15,
+          "durationMs": 0.04570899999816902,
+          "startedAtMs": 9745.790416000003,
+          "name": "move",
+          "outcome": "ok",
+          "actionIndex": 16
+        },
+        {
+          "kind": "model",
+          "turn": 16,
+          "durationMs": 736.8792919999978,
+          "startedAtMs": 9746.014833000001,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2598,
+            "outputTokens": 11,
+            "totalTokens": 2609
+          },
+          "promptBytes": 7794
+        },
+        {
+          "kind": "tool",
+          "turn": 16,
+          "durationMs": 0.04191700000228593,
+          "startedAtMs": 10483.150083,
+          "name": "look_around",
+          "outcome": "ok",
+          "actionIndex": 17
+        },
+        {
+          "kind": "model",
+          "turn": 17,
+          "durationMs": 818.0312079999931,
+          "startedAtMs": 10483.320958000004,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2732,
+            "outputTokens": 13,
+            "totalTokens": 2745
+          },
+          "promptBytes": 8214
+        },
+        {
+          "kind": "tool",
+          "turn": 17,
+          "durationMs": 0.031041000002005603,
+          "startedAtMs": 11301.473375000001,
+          "name": "move",
+          "outcome": "invalid_action",
+          "actionIndex": 18
+        },
+        {
+          "kind": "model",
+          "turn": 18,
+          "durationMs": 671.3202919999967,
+          "startedAtMs": 11301.595041,
+          "name": "model",
+          "outcome": "ok",
+          "usage": {
+            "inputTokens": 2868,
+            "outputTokens": 13,
+            "totalTokens": 2881
+          },
+          "promptBytes": 8649
+        },
+        {
+          "kind": "tool",
+          "turn": 18,
+          "durationMs": 0.0014170000067679211,
+          "startedAtMs": 11973.367790999997,
+          "name": "move",
+          "outcome": "skipped",
+          "actionIndex": null
+        }
+      ]
+    }
+  ],
+  "report": {
+    "source": "provider",
+    "experimentId": "competition-fork-comparison",
+    "engineVersion": "0.2.0",
+    "harnessVersion": "0.4.0",
+    "plannedTrials": 4,
+    "recordedTrials": 4,
+    "distinctLayoutsPlanned": 2,
+    "models": [
+      {
+        "provider": "openai",
+        "modelId": "gpt-4.1-mini",
+        "variantId": "baseline",
+        "harness": {
+          "strategy": "baseline-v1"
+        },
+        "planned": 2,
+        "recorded": 2,
+        "successful": 0,
+        "successRate": 0,
+        "providerFailures": 0,
+        "gameFailures": 0,
+        "otherStops": 2,
+        "invalidActions": 1,
+        "allRuns": {
+          "totalTokens": {
+            "n": 2,
+            "missing": 0,
+            "median": 30052.5
+          },
+          "modelLatencyMs": {
+            "n": 36,
+            "missing": 0,
+            "median": 673.8835834999991
+          },
+          "toolCalls": {
+            "n": 2,
+            "missing": 0,
+            "median": 19
+          }
+        },
+        "allRunCost": {
+          "missing": 2,
+          "bySourceAndCurrency": []
+        }
+      },
+      {
+        "provider": "openai",
+        "modelId": "gpt-4.1-mini",
+        "variantId": "optimized",
+        "harness": {
+          "strategy": "optimized-v1"
+        },
+        "planned": 2,
+        "recorded": 2,
+        "successful": 0,
+        "successRate": 0,
+        "providerFailures": 0,
+        "gameFailures": 0,
+        "otherStops": 2,
+        "invalidActions": 2,
+        "allRuns": {
+          "totalTokens": {
+            "n": 2,
+            "missing": 0,
+            "median": 20566
+          },
+          "modelLatencyMs": {
+            "n": 48,
+            "missing": 0,
+            "median": 681.8847919999989
+          },
+          "toolCalls": {
+            "n": 2,
+            "missing": 0,
+            "median": 27
+          }
+        },
+        "allRunCost": {
+          "missing": 2,
+          "bySourceAndCurrency": []
+        }
+      }
+    ],
+    "comparisons": [
+      {
+        "referenceModel": "openai/gpt-4.1-mini",
+        "treatmentModel": "openai/gpt-4.1-mini",
+        "control": "baseline",
+        "treatment": "optimized",
+        "planned": 2,
+        "gains": 0,
+        "losses": 0,
+        "success": {
+          "n": 2,
+          "baselineMean": 0,
+          "treatmentMean": 0,
+          "absolute": 0
+        },
+        "allMatched": {
+          "measurements": {
+            "totalTokens": {
+              "n": 2,
+              "baselineMean": 30052.5,
+              "treatmentMean": 20566,
+              "absolute": -9486.5
+            },
+            "modelLatencyMs": {
+              "n": 2,
+              "baselineMean": 779.6519225,
+              "treatmentMean": 735.105702375,
+              "absolute": -44.54622012499999
+            },
+            "toolCalls": {
+              "n": 2,
+              "baselineMean": 19,
+              "treatmentMean": 27,
+              "absolute": 8
+            }
+          }
+        }
+      }
+    ]
+  }
 }

@@ -1,0 +1,40 @@
+{
+  "experimentId": "competition-fork-comparison",
+  "engineVersion": "0.2.0",
+  "harnessVersion": "0.4.0",
+  "models": [
+    {
+      "provider": "openai",
+      "modelId": "gpt-4.1-mini",
+      "estimatedUsdPerRun": 0.0192
+    }
+  ],
+  "fixtures": ["fork-v1"],
+  "seeds": ["baseline-a", "baseline-f"],
+  "repetitions": 1,
+  "budgets": {
+    "tokenBudget": 30000,
+    "actionBudget": 40,
+    "maxModelTurns": 24,
+    "timeoutMs": 120000
+  },
+  "concurrency": 1,
+  "estimatedSpendingLimitUsd": 0.1,
+  "variants": [
+    {
+      "id": "baseline",
+      "harness": {
+        "strategy": "baseline-v1"
+      }
+    },
+    {
+      "id": "optimized",
+      "harness": {
+        "strategy": "optimized-v1",
+        "flags": {
+          "compactHistory": true
+        }
+      }
+    }
+  ]
+}

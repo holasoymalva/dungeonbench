@@ -127,9 +127,20 @@ Use **Load catalog** in the app to inspect the export. Re-running the benchmark 
 
 The first six-trial pilot used the [versioned pilot-v2 manifest](experiments/pilot-v2.json). OpenAI escaped Easy and stopped on Fork after reaching its token budget. Anthropic and Google each returned a provider error before taking an action; their 0% rows **do not measure dungeon-solving ability**. The screenshot shows those failures explicitly. The raw trials and Sentry exports remain private under ignored `runs/`; the image is an actual local app capture, not a mock ranking. Six trials cannot establish a reliable model ranking.
 
-Later runs use [pilot-v2-openai](experiments/pilot-v2-openai.json). It repeats the OpenAI cases only. Anthropic and Google are not part of that continuation.
+Later runs use [pilot-v2-openai](experiments/pilot-v2-openai.json) and [competition-fork-comparison](experiments/competition-fork-comparison.json). They run OpenAI exclusively; Anthropic and Google are not part of that continuation.
 
-The earlier [smoke-v2 manifest](experiments/smoke-v2.json) produced a separate real OpenAI escape. Remote Sentry ingestion was verified for that run. [Benchmark methodology](docs/benchmark-methodology.md) · [Evidence package and demo storyboard](evidence/phase-7/README.md)
+### Matched context-compaction experiment (`competition-fork-comparison`)
+
+[![Battle Arena comparing real baseline-v1 vs optimized-v1 gpt-4.1-mini runs on The Cinder Keep](docs/images/competition/battle-arena.png)](docs/images/competition/battle-arena.png)
+
+A controlled 4-trial matched comparison on `fork-v1` (_The Cinder Keep_, seeds `baseline-a` and `baseline-f`, `openai/gpt-4.1-mini`, 30,000-token budget, 24 model turns) compared `baseline-v1` against `optimized-v1` with deterministic history compaction (`compactHistory: true`). All four trials passed deterministic offline replay parity and are bundled in [`apps/web/public/data/catalog.json`](apps/web/public/data/catalog.json):
+
+- **Total tokens:** `30,052.5` (baseline mean) → `20,566.0` (optimized mean) — **-31.6%** (`-9,486.5` tokens)
+- **Prompt growth (turn 1 → last):** `7,881 B` → `2,743.5 B` — **-65.2%** (saving `105,411 B` and `108,089 B` across 23 compacted turns per run)
+- **Termination shift:** Both `baseline-v1` trials hit `token_budget` at turn 18; both `compactHistory` trials completed all `24` turns (`+33.3%` model calls, `+42.1%` tool calls) and stopped at `model_turn_limit` with ~9,400 tokens remaining.
+- **Honest tradeoff & caveat:** Neither variant escaped `fork-v1` within 24 turns (`0% → 0%`), and rebuilding the compacted `memory` prefix reduced OpenAI cached input tokens from `22,272` / `18,688` to `0`. With `n = 2` matched pairs, results are descriptive. See [evidence/competition/EVIDENCE_REPORT.md](evidence/competition/EVIDENCE_REPORT.md) and [evidence/competition/DEV_SUBMISSION.md](evidence/competition/DEV_SUBMISSION.md).
+
+The earlier [smoke-v2 manifest](experiments/smoke-v2.json) produced a separate historical OpenAI escape. [Benchmark methodology](docs/benchmark-methodology.md) · [Competition evidence](evidence/competition/README.md)
 
 ## Sentry Agent Tracing
 

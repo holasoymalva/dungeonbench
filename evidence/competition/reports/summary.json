@@ -1,0 +1,1140 @@
+{
+  "schemaVersion": 1,
+  "source": "provider",
+  "configuration": {
+    "experimentId": "competition-fork-comparison",
+    "engineVersion": "0.2.0",
+    "harnessVersion": "0.4.0",
+    "variants": [
+      {
+        "id": "baseline",
+        "harness": {
+          "strategy": "baseline-v1",
+          "flags": {
+            "showRemainingModelTurns": false,
+            "showRemainingMeasuredTokens": false,
+            "compactHistory": false
+          }
+        }
+      },
+      {
+        "id": "optimized",
+        "harness": {
+          "strategy": "optimized-v1",
+          "flags": {
+            "showRemainingModelTurns": false,
+            "showRemainingMeasuredTokens": false,
+            "compactHistory": true
+          }
+        }
+      }
+    ],
+    "models": [
+      {
+        "provider": "openai",
+        "modelId": "gpt-4.1-mini",
+        "estimatedUsdPerRun": 0.0192
+      }
+    ],
+    "fixtures": ["fork-v1"],
+    "seeds": ["baseline-a", "baseline-f"],
+    "repetitions": 1,
+    "budgets": {
+      "tokenBudget": 30000,
+      "actionBudget": 40,
+      "maxModelTurns": 24,
+      "timeoutMs": 120000
+    },
+    "concurrency": 1,
+    "estimatedSpendingLimitUsd": 0.1
+  },
+  "plannedTrials": 4,
+  "recordedTrials": 4,
+  "distinctLayoutsPlanned": 2,
+  "distinctLayoutsRecorded": 2,
+  "estimatedUsdForPlan": 0.0768,
+  "maxProviderRequests": 96,
+  "models": [
+    {
+      "provider": "openai",
+      "modelId": "gpt-4.1-mini",
+      "variantId": "baseline",
+      "harness": {
+        "strategy": "baseline-v1",
+        "flags": {
+          "showRemainingModelTurns": false,
+          "showRemainingMeasuredTokens": false,
+          "compactHistory": false
+        }
+      },
+      "planned": 2,
+      "recorded": 2,
+      "distinctLayoutsRecorded": 2,
+      "successful": 0,
+      "unsuccessful": 2,
+      "successRate": 0,
+      "gameFailures": 0,
+      "providerFailures": 0,
+      "toolInfrastructureFailures": 0,
+      "otherStops": 2,
+      "terminationReasons": {
+        "token_budget": 2
+      },
+      "allRuns": {
+        "baselinePromptBytes": {
+          "n": 36,
+          "missing": 0,
+          "mean": 4801.083333333333,
+          "median": 4962.5,
+          "p90": 8214,
+          "p95": 8649
+        },
+        "sentPromptBytes": {
+          "n": 36,
+          "missing": 0,
+          "mean": 4801.083333333333,
+          "median": 4962.5,
+          "p90": 8214,
+          "p95": 8649
+        },
+        "inputTokens": {
+          "n": 2,
+          "missing": 0,
+          "mean": 29804,
+          "median": 29804,
+          "p90": 29838,
+          "p95": 29838
+        },
+        "outputTokens": {
+          "n": 2,
+          "missing": 0,
+          "mean": 248.5,
+          "median": 248.5,
+          "p90": 250,
+          "p95": 250
+        },
+        "totalTokens": {
+          "n": 2,
+          "missing": 0,
+          "mean": 30052.5,
+          "median": 30052.5,
+          "p90": 30085,
+          "p95": 30085
+        },
+        "cachedInputTokens": {
+          "n": 2,
+          "missing": 0,
+          "mean": 20480,
+          "median": 20480,
+          "p90": 22272,
+          "p95": 22272
+        },
+        "modelCalls": {
+          "n": 2,
+          "missing": 0,
+          "mean": 18,
+          "median": 18,
+          "p90": 18,
+          "p95": 18
+        },
+        "toolCalls": {
+          "n": 2,
+          "missing": 0,
+          "mean": 19,
+          "median": 19,
+          "p90": 19,
+          "p95": 19
+        },
+        "invalidToolArguments": {
+          "n": 2,
+          "missing": 0,
+          "mean": 0,
+          "median": 0,
+          "p90": 0,
+          "p95": 0
+        },
+        "unknownToolCalls": {
+          "n": 2,
+          "missing": 0,
+          "mean": 0,
+          "median": 0,
+          "p90": 0,
+          "p95": 0
+        },
+        "gameRuleRejections": {
+          "n": 2,
+          "missing": 0,
+          "mean": 0.5,
+          "median": 0.5,
+          "p90": 1,
+          "p95": 1
+        },
+        "repeatedToolCalls": {
+          "n": 2,
+          "missing": 0,
+          "mean": 12,
+          "median": 12,
+          "p90": 13,
+          "p95": 13
+        },
+        "repeatedObservations": {
+          "n": 2,
+          "missing": 0,
+          "mean": 8,
+          "median": 8,
+          "p90": 9,
+          "p95": 9
+        },
+        "longestInvalidStreak": {
+          "n": 2,
+          "missing": 0,
+          "mean": 0.5,
+          "median": 0.5,
+          "p90": 1,
+          "p95": 1
+        },
+        "revisits": {
+          "n": 2,
+          "missing": 0,
+          "mean": 1,
+          "median": 1,
+          "p90": 2,
+          "p95": 2
+        },
+        "movementCycles": {
+          "n": 2,
+          "missing": 0,
+          "mean": 1,
+          "median": 1,
+          "p90": 2,
+          "p95": 2
+        },
+        "promptGrowthBytes": {
+          "n": 2,
+          "missing": 0,
+          "mean": 7881,
+          "median": 7881,
+          "p90": 7886,
+          "p95": 7886
+        },
+        "inputTokenGrowth": {
+          "n": 2,
+          "missing": 0,
+          "mean": 2483,
+          "median": 2483,
+          "p90": 2484,
+          "p95": 2484
+        },
+        "inputOutputTokenRatio": {
+          "n": 2,
+          "missing": 0,
+          "mean": 119.94080971659919,
+          "median": 119.94080971659919,
+          "p90": 120.80161943319838,
+          "p95": 120.80161943319838
+        },
+        "durationMs": {
+          "n": 2,
+          "missing": 0,
+          "mean": 14046.496583,
+          "median": 14046.496583,
+          "p90": 16119.493333,
+          "p95": 16119.493333
+        },
+        "modelLatencyMs": {
+          "n": 36,
+          "missing": 0,
+          "mean": 779.6519224999998,
+          "median": 673.8835834999991,
+          "p90": 1237.6797910000005,
+          "p95": 1329.666083
+        },
+        "toolLatencyMs": {
+          "n": 36,
+          "missing": 0,
+          "mean": 0.07790044444453138,
+          "median": 0.06110400000397931,
+          "p90": 0.14808300000004238,
+          "p95": 0.22745800000120653
+        }
+      },
+      "successfulRuns": {
+        "baselinePromptBytes": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "sentPromptBytes": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "inputTokens": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "outputTokens": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "totalTokens": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "cachedInputTokens": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "modelCalls": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "toolCalls": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "invalidToolArguments": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "unknownToolCalls": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "gameRuleRejections": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "repeatedToolCalls": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "repeatedObservations": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "longestInvalidStreak": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "revisits": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "movementCycles": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "promptGrowthBytes": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "inputTokenGrowth": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "inputOutputTokenRatio": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "durationMs": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "modelLatencyMs": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "toolLatencyMs": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        }
+      },
+      "allRunCost": {
+        "missing": 2,
+        "bySourceAndCurrency": []
+      },
+      "successfulRunCost": {
+        "missing": 0,
+        "bySourceAndCurrency": []
+      },
+      "traces": [
+        {
+          "runId": "dbeb8ad4-0e00-4573-b8bd-62193ab46465",
+          "traceId": "f38fef89adbb4a0f98371fcb1374cd53",
+          "conversationId": "dbeb8ad4-0e00-4573-b8bd-62193ab46465",
+          "terminationReason": "token_budget"
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "modelId": "gpt-4.1-mini",
+      "variantId": "optimized",
+      "harness": {
+        "strategy": "optimized-v1",
+        "flags": {
+          "showRemainingModelTurns": false,
+          "showRemainingMeasuredTokens": false,
+          "compactHistory": true
+        }
+      },
+      "planned": 2,
+      "recorded": 2,
+      "distinctLayoutsRecorded": 2,
+      "successful": 0,
+      "unsuccessful": 2,
+      "successRate": 0,
+      "gameFailures": 0,
+      "providerFailures": 0,
+      "toolInfrastructureFailures": 0,
+      "otherStops": 2,
+      "terminationReasons": {
+        "model_turn_limit": 2
+      },
+      "allRuns": {
+        "baselinePromptBytes": {
+          "n": 48,
+          "missing": 0,
+          "mean": 6646.895833333333,
+          "median": 6820.5,
+          "p90": 11565,
+          "p95": 11990
+        },
+        "sentPromptBytes": {
+          "n": 48,
+          "missing": 0,
+          "mean": 2198.9791666666665,
+          "median": 2237.5,
+          "p90": 3394,
+          "p95": 3432
+        },
+        "inputTokens": {
+          "n": 2,
+          "missing": 0,
+          "mean": 20215.5,
+          "median": 20215.5,
+          "p90": 20363,
+          "p95": 20363
+        },
+        "outputTokens": {
+          "n": 2,
+          "missing": 0,
+          "mean": 350.5,
+          "median": 350.5,
+          "p90": 359,
+          "p95": 359
+        },
+        "totalTokens": {
+          "n": 2,
+          "missing": 0,
+          "mean": 20566,
+          "median": 20566,
+          "p90": 20705,
+          "p95": 20705
+        },
+        "cachedInputTokens": {
+          "n": 2,
+          "missing": 0,
+          "mean": 0,
+          "median": 0,
+          "p90": 0,
+          "p95": 0
+        },
+        "modelCalls": {
+          "n": 2,
+          "missing": 0,
+          "mean": 24,
+          "median": 24,
+          "p90": 24,
+          "p95": 24
+        },
+        "toolCalls": {
+          "n": 2,
+          "missing": 0,
+          "mean": 27,
+          "median": 27,
+          "p90": 27,
+          "p95": 27
+        },
+        "invalidToolArguments": {
+          "n": 2,
+          "missing": 0,
+          "mean": 0,
+          "median": 0,
+          "p90": 0,
+          "p95": 0
+        },
+        "unknownToolCalls": {
+          "n": 2,
+          "missing": 0,
+          "mean": 0,
+          "median": 0,
+          "p90": 0,
+          "p95": 0
+        },
+        "gameRuleRejections": {
+          "n": 2,
+          "missing": 0,
+          "mean": 1,
+          "median": 1,
+          "p90": 1,
+          "p95": 1
+        },
+        "repeatedToolCalls": {
+          "n": 2,
+          "missing": 0,
+          "mean": 17,
+          "median": 17,
+          "p90": 17,
+          "p95": 17
+        },
+        "repeatedObservations": {
+          "n": 2,
+          "missing": 0,
+          "mean": 11.5,
+          "median": 11.5,
+          "p90": 13,
+          "p95": 13
+        },
+        "longestInvalidStreak": {
+          "n": 2,
+          "missing": 0,
+          "mean": 1,
+          "median": 1,
+          "p90": 1,
+          "p95": 1
+        },
+        "revisits": {
+          "n": 2,
+          "missing": 0,
+          "mean": 0.5,
+          "median": 0.5,
+          "p90": 1,
+          "p95": 1
+        },
+        "movementCycles": {
+          "n": 2,
+          "missing": 0,
+          "mean": 0.5,
+          "median": 0.5,
+          "p90": 1,
+          "p95": 1
+        },
+        "promptGrowthBytes": {
+          "n": 2,
+          "missing": 0,
+          "mean": 2743.5,
+          "median": 2743.5,
+          "p90": 2758,
+          "p95": 2758
+        },
+        "inputTokenGrowth": {
+          "n": 2,
+          "missing": 0,
+          "mean": 877.5,
+          "median": 877.5,
+          "p90": 879,
+          "p95": 879
+        },
+        "inputOutputTokenRatio": {
+          "n": 2,
+          "missing": 0,
+          "mean": 57.720328560491296,
+          "median": 57.720328560491296,
+          "p90": 59.54093567251462,
+          "p95": 59.54093567251462
+        },
+        "durationMs": {
+          "n": 2,
+          "missing": 0,
+          "mean": 17660.589,
+          "median": 17660.589,
+          "p90": 18142.247041000002,
+          "p95": 18142.247041000002
+        },
+        "modelLatencyMs": {
+          "n": 48,
+          "missing": 0,
+          "mean": 735.105702375,
+          "median": 681.8847919999989,
+          "p90": 1071.9827919999989,
+          "p95": 1140.6697910000003
+        },
+        "toolLatencyMs": {
+          "n": 54,
+          "missing": 0,
+          "mean": 0.07637957407462602,
+          "median": 0.07404150000002119,
+          "p90": 0.1280830000032438,
+          "p95": 0.13045899999997346
+        }
+      },
+      "successfulRuns": {
+        "baselinePromptBytes": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "sentPromptBytes": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "inputTokens": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "outputTokens": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "totalTokens": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "cachedInputTokens": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "modelCalls": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "toolCalls": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "invalidToolArguments": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "unknownToolCalls": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "gameRuleRejections": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "repeatedToolCalls": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "repeatedObservations": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "longestInvalidStreak": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "revisits": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "movementCycles": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "promptGrowthBytes": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "inputTokenGrowth": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "inputOutputTokenRatio": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "durationMs": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "modelLatencyMs": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        },
+        "toolLatencyMs": {
+          "n": 0,
+          "missing": 0,
+          "mean": null,
+          "median": null,
+          "p90": null,
+          "p95": null
+        }
+      },
+      "allRunCost": {
+        "missing": 2,
+        "bySourceAndCurrency": []
+      },
+      "successfulRunCost": {
+        "missing": 0,
+        "bySourceAndCurrency": []
+      },
+      "traces": [
+        {
+          "runId": "818e44fe-2768-4227-8862-cc0b699b6977",
+          "traceId": "b3bfaefcc4504debad8eb485343756de",
+          "conversationId": "818e44fe-2768-4227-8862-cc0b699b6977",
+          "terminationReason": "model_turn_limit"
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "referenceModel": "openai/gpt-4.1-mini",
+      "treatmentModel": "openai/gpt-4.1-mini",
+      "control": "baseline",
+      "treatment": "optimized",
+      "planned": 2,
+      "missingBaselineTrials": 0,
+      "missingTreatmentTrials": 0,
+      "gains": 0,
+      "losses": 0,
+      "success": {
+        "n": 2,
+        "missing": 0,
+        "baselineMean": 0,
+        "treatmentMean": 0,
+        "absolute": 0,
+        "percent": null
+      },
+      "allMatched": {
+        "pairs": 2,
+        "measurements": {
+          "inputTokens": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 29804,
+            "treatmentMean": 20215.5,
+            "absolute": -9588.5,
+            "percent": -32.1718561266944
+          },
+          "outputTokens": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 248.5,
+            "treatmentMean": 350.5,
+            "absolute": 102,
+            "percent": 41.04627766599597
+          },
+          "totalTokens": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 30052.5,
+            "treatmentMean": 20566,
+            "absolute": -9486.5,
+            "percent": -31.566425422177854
+          },
+          "modelCalls": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 18,
+            "treatmentMean": 24,
+            "absolute": 6,
+            "percent": 33.333333333333336
+          },
+          "toolCalls": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 19,
+            "treatmentMean": 27,
+            "absolute": 8,
+            "percent": 42.10526315789474
+          },
+          "invalidToolArguments": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 0,
+            "treatmentMean": 0,
+            "absolute": 0,
+            "percent": null
+          },
+          "gameRuleRejections": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 0.5,
+            "treatmentMean": 1,
+            "absolute": 0.5,
+            "percent": 100
+          },
+          "meanSentPromptBytes": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 4801.083333333334,
+            "treatmentMean": 2198.979166666667,
+            "absolute": -2602.104166666667,
+            "percent": -54.19827122350858
+          },
+          "promptGrowthBytes": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 7881,
+            "treatmentMean": 2743.5,
+            "absolute": -5137.5,
+            "percent": -65.1884278644842
+          },
+          "inputTokenGrowth": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 2483,
+            "treatmentMean": 877.5,
+            "absolute": -1605.5,
+            "percent": -64.65968586387434
+          },
+          "movementCycles": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 1,
+            "treatmentMean": 0.5,
+            "absolute": -0.5,
+            "percent": -50
+          },
+          "durationMs": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 14046.496583,
+            "treatmentMean": 17660.589,
+            "absolute": 3614.092417,
+            "percent": 25.7294934409055
+          },
+          "modelLatencyMs": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 779.6519225,
+            "treatmentMean": 735.105702375,
+            "absolute": -44.54622012499999,
+            "percent": -5.713603576088148
+          },
+          "toolLatencyMs": {
+            "n": 2,
+            "missing": 0,
+            "baselineMean": 0.07790044444453138,
+            "treatmentMean": 0.07637957407462603,
+            "absolute": -0.00152087036990535,
+            "percent": -1.9523256648275966
+          }
+        },
+        "cost": [],
+        "costMissing": 2
+      },
+      "bothSuccessful": {
+        "pairs": 0,
+        "measurements": {
+          "inputTokens": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "outputTokens": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "totalTokens": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "modelCalls": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "toolCalls": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "invalidToolArguments": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "gameRuleRejections": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "meanSentPromptBytes": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "promptGrowthBytes": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "inputTokenGrowth": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "movementCycles": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "durationMs": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "modelLatencyMs": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          },
+          "toolLatencyMs": {
+            "n": 0,
+            "missing": 0,
+            "baselineMean": null,
+            "treatmentMean": null,
+            "absolute": null,
+            "percent": null
+          }
+        },
+        "cost": [],
+        "costMissing": 0
+      },
+      "pairs": [
+        {
+          "matchId": "b19c0bdec34a700998245487e2717deef78ab792b8faeab9c5968c1e43d32ae9",
+          "fixture": "fork-v1",
+          "repetition": 1,
+          "baselineRunId": "dbeb8ad4-0e00-4573-b8bd-62193ab46465",
+          "treatmentRunId": "818e44fe-2768-4227-8862-cc0b699b6977"
+        },
+        {
+          "matchId": "947f622c7674c2f85d001def5a56c43b60c36e5d51078a0b1f972da78f624787",
+          "fixture": "fork-v1",
+          "repetition": 1,
+          "baselineRunId": "b9a391f4-659e-48fa-b9c9-700b47f4392f",
+          "treatmentRunId": "b828dee8-56b9-4d3f-916e-bc2e576c70c5"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Success rate uses all recorded trials, including provider errors. Unrecorded trials are shown separately.",
+    "Samples from repeated trials on one layout are correlated. Small samples and incomplete schedules limit comparisons.",
+    "Latency and token counts use recorded measurements. Model latency includes interrupted calls. Tool latency excludes skipped calls.",
+    "Provider accounting and tokenizers differ. Missing values are excluded from distributions and counted separately.",
+    "Repeated actions and revisits are descriptive and can be part of a successful route.",
+    "Trace IDs indicate locally recorded sampled spans. Remote ingestion may differ.",
+    "Matched deltas use only pairs with measurements on both sides. In successful-only deltas both agents must have escaped.",
+    "Smaller token counts alone do not establish an improvement when escape rates decline. Comparisons are descriptive."
+  ]
+}
