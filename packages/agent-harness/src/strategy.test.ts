@@ -110,6 +110,7 @@ describe('versioned strategies', () => {
       flags: {
         showRemainingModelTurns: false,
         showRemainingMeasuredTokens: false,
+        compactHistory: false,
       },
     });
   });
@@ -178,8 +179,146 @@ describe('versioned strategies', () => {
         flags: { compactMemory: true },
       }).success,
     ).toBe(false);
+    expect(
+      harnessStrategySchema.safeParse({
+        strategy: 'baseline-v1',
+        flags: { compactHistory: true },
+      }).success,
+    ).toBe(false);
     expect(harnessStrategySchema.safeParse({ strategy: 'next' }).success).toBe(
       false,
     );
+  });
+
+  it('deterministically compacts redundant historical observations while preserving essential agent memory', async () => {
+    const toolResponse = (
+      toolName: string,
+      input: Record<string, unknown>,
+      id: string,
+    ): Result => ({
+      content: [
+        {
+          type: 'tool-call',
+          toolCallId: id,
+          toolName,
+          input: JSON.stringify(input),
+        },
+      ],
+      usage: {
+        inputTokens: {
+          total: 25,
+          noCache: undefined,
+          cacheRead: undefined,
+          cacheWrite: undefined,
+        },
+        outputTokens: { total: 5, text: undefined, reasoning: undefined },
+      },
+      finishReason: { unified: 'tool-calls', raw: undefined },
+      warnings: [],
+    });
+
+    const script = () => [
+      toolResponse('move', { direction: 'north' }, 't1'),
+      toolResponse('check_inventory', {}, 't2'),
+      toolResponse('inspect', { direction: 'east' }, 't3'),
+      toolResponse('move', { direction: 'east' }, 't4'),
+      toolResponse('move', { direction: 'east' }, 't5'),
+      toolResponse('pick_up', {}, 't6'),
+      toolResponse('move', { direction: 'west' }, 't7'),
+    ];
+
+    const runWith = async (harness: HarnessSelection) => {
+      const model = new MockLanguageModelV4({ doGenerate: script() });
+      const run = await runDungeon({
+        model,
+        fixture: 'easy',
+        provider: 'mock',
+        seed,
+        configuration: {
+          maxModelTurns: 7,
+          tokenBudget: 1000,
+          timeoutMs: 2000,
+        },
+        harness,
+      });
+      const prompts = model.doGenerateCalls.map(({ prompt }) => {
+        const message = prompt.find(({ role }) => role === 'user');
+        const part = message?.content[0];
+        if (!part || typeof part !== 'object' || part.type !== 'text')
+          throw new Error('Missing model prompt');
+        return part.text;
+      });
+      return { run, prompts };
+    };
+
+    const baseline = await runWith({ strategy: 'baseline-v1' });
+    const optimizedA = await runWith({
+      strategy: 'optimized-v1',
+      flags: { compactHistory: true },
+    });
+    const optimizedB = await runWith({
+      strategy: 'optimized-v1',
+      flags: { compactHistory: true },
+    });
+
+    // Deterministic output across identical runs.
+    expect(optimizedA.prompts).toEqual(optimizedB.prompts);
+    // Turn 1 has no historical observations to compact.
+    expect(optimizedA.prompts[0]).toBe(baseline.prompts[0]);
+    // Subsequent turns strictly reduce prompt size relative to baseline.
+    for (let turn = 1; turn < optimizedA.prompts.length; turn++) {
+      expect(Buffer.byteLength(optimizedA.prompts[turn]!)).toBeLessThan(
+        Buffer.byteLength(baseline.prompts[turn]!),
+      );
+    }
+    expect(optimizedA.run.diagnostics.promptGrowthBytes!).toBeLessThan(
+      baseline.run.diagnostics.promptGrowthBytes!,
+    );
+
+    const lastPrompt = JSON.parse(optimizedA.prompts.at(-1)!) as {
+      memory: {
+        visited: string[];
+        discovered: string[];
+        lastKnownInventory?: { keys: number };
+      };
+      priorSteps: {
+        action: unknown;
+        feedback: string;
+        position: { x: number; y: number };
+        health: number;
+      }[];
+      latest: {
+        action: unknown;
+        feedback: string;
+        observation: {
+          position: { x: number; y: number };
+          visible: unknown[];
+        };
+      };
+    };
+
+    // Preserves essential agent memory: visited tiles, inspected safety, updated key state, inventory, failed action feedback, and full latest observation.
+    expect(lastPrompt.memory.visited).toContain('1,1');
+    expect(lastPrompt.memory.visited).toContain('2,1');
+    expect(lastPrompt.memory.visited).toContain('3,1');
+    expect(lastPrompt.memory.discovered).toContain('2,1:floor:safe');
+    // Key at (3,1) was picked up on turn 6, so discovered memory reflects the updated non-key state.
+    expect(lastPrompt.memory.discovered).toContain('3,1:floor');
+    expect(lastPrompt.memory.discovered).not.toContain('3,1:floor:key');
+    expect(lastPrompt.memory.discovered).toContain('4,1:door');
+    expect(lastPrompt.memory.lastKnownInventory).toEqual({ keys: 0 });
+    expect(lastPrompt.priorSteps[0]).toMatchObject({
+      action: { type: 'move', direction: 'north' },
+      feedback: 'Wall',
+      position: { x: 1, y: 1 },
+    });
+    expect(lastPrompt.latest.action).toEqual({ type: 'pick_up' });
+    expect(lastPrompt.latest.observation.visible.length).toBeGreaterThan(0);
+
+    // No trusted state leaks and identical replay outcome.
+    expect(optimizedA.prompts.join('\n')).not.toMatch(
+      /HIDDEN_SEED_CANARY|solver|openedDoors|triggeredTraps|collectedKeys/,
+    );
+    expect(replayRun(optimizedA.run).result).toEqual(baseline.run.result);
   });
 });

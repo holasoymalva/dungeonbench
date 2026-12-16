@@ -1,0 +1,21 @@
+{
+  "experimentId": "pilot-v2-openai",
+  "engineVersion": "0.2.0",
+  "harnessVersion": "0.4.0",
+  "models": [
+    {
+      "provider": "openai",
+      "modelId": "gpt-4.1-mini"
+    }
+  ],
+  "fixtures": ["easy", "fork-v1"],
+  "seeds": ["baseline-a"],
+  "repetitions": 1,
+  "budgets": {
+    "tokenBudget": 30000,
+    "actionBudget": 40,
+    "maxModelTurns": 24,
+    "timeoutMs": 120000
+  },
+  "concurrency": 1
+}

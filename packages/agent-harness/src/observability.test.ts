@@ -261,6 +261,7 @@ describe('Sentry Agent Tracing', () => {
           url: 'https://example.invalid',
           requestBodyValues: { seed },
           statusCode: 401,
+          data: { error: { type: 'authentication_error', message: secret } },
         });
       },
     });
@@ -274,6 +275,9 @@ describe('Sentry Agent Tracing', () => {
     );
     expect(attr(chat, 'error.type')).toBe('provider_error');
     expect(attr(chat, 'dungeonbench.provider_status')).toBe(401);
+    expect(attr(chat, 'dungeonbench.provider_error')).toBe(
+      'authentication_error',
+    );
     expect(JSON.stringify(spans)).not.toMatch(/CANARY/);
   });
 
@@ -391,5 +395,99 @@ describe('Sentry Agent Tracing', () => {
       gameEvents: run.gameEvents,
     };
     expect(replayRun(phase2Record).result).toEqual(run.result);
+  });
+
+  it('instruments context growth and deterministic compaction metrics on Sentry spans', async () => {
+    const runTraced = async (
+      harness:
+        | { strategy: 'baseline-v1' }
+        | { strategy: 'optimized-v1'; flags: { compactHistory: true } },
+    ) => {
+      const { telemetry, spans, flush } = memoryTelemetry();
+      const model = new MockLanguageModelV4({
+        modelId: 'gpt-4.1-mini',
+        doGenerate: [
+          reply([move('east')], 100, 10),
+          reply([move('east')], 140, 10),
+          reply([tool('pick_up')], 170, 10),
+        ],
+      });
+      const run = await runDungeon({
+        ...base,
+        model,
+        telemetry,
+        harness,
+        configuration: { ...base.configuration, maxModelTurns: 3 },
+      });
+      expect(await flush()).toBe('flushed');
+      const root = spans.find(
+        (span) => attr(span, 'sentry.op') === 'gen_ai.invoke_agent',
+      );
+      const chats = spans
+        .filter((span) => attr(span, 'sentry.op') === 'gen_ai.chat')
+        .sort(
+          (a, b) =>
+            Number(attr(a, 'dungeonbench.turn')) -
+            Number(attr(b, 'dungeonbench.turn')),
+        );
+      return { run, root, chats };
+    };
+
+    const control = await runTraced({ strategy: 'baseline-v1' });
+    const compacted = await runTraced({
+      strategy: 'optimized-v1',
+      flags: { compactHistory: true },
+    });
+
+    expect(attr(control.root, 'dungeonbench.compacted_turns')).toBe(0);
+    expect(
+      attr(control.root, 'dungeonbench.total_compaction_saved_bytes'),
+    ).toBe(0);
+    expect(attr(control.root, 'dungeonbench.prompt_growth_bytes')).toBe(
+      control.run.diagnostics.promptGrowthBytes,
+    );
+    expect(attr(control.root, 'dungeonbench.input_token_growth')).toBe(70);
+    expect(attr(control.chats[1], 'dungeonbench.compaction_applied')).toBe(
+      false,
+    );
+    expect(attr(control.chats[1], 'dungeonbench.compaction_saved_bytes')).toBe(
+      0,
+    );
+
+    expect(attr(compacted.root, 'dungeonbench.harness_strategy')).toBe(
+      'optimized-v1',
+    );
+    expect(attr(compacted.root, 'dungeonbench.harness_flags')).toEqual([
+      'compactHistory',
+    ]);
+    expect(attr(compacted.root, 'dungeonbench.compacted_turns')).toBe(2);
+    expect(
+      Number(attr(compacted.root, 'dungeonbench.total_compaction_saved_bytes')),
+    ).toBeGreaterThan(0);
+    expect(
+      Number(attr(compacted.root, 'dungeonbench.prompt_growth_bytes')),
+    ).toBeLessThan(
+      Number(attr(control.root, 'dungeonbench.prompt_growth_bytes')),
+    );
+
+    expect(attr(compacted.chats[0], 'dungeonbench.compaction_applied')).toBe(
+      false,
+    );
+    expect(attr(compacted.chats[0], 'dungeonbench.prompt_growth_bytes')).toBe(
+      0,
+    );
+    expect(attr(compacted.chats[2], 'dungeonbench.compaction_applied')).toBe(
+      true,
+    );
+    expect(attr(compacted.chats[2], 'dungeonbench.history_entries')).toBe(3);
+    expect(attr(compacted.chats[2], 'dungeonbench.compacted_entries')).toBe(2);
+    expect(
+      Number(attr(compacted.chats[2], 'dungeonbench.compaction_saved_bytes')),
+    ).toBeGreaterThan(0);
+    expect(
+      Number(attr(compacted.chats[2], 'dungeonbench.sent_prompt_bytes')),
+    ).toBeLessThan(
+      Number(attr(compacted.chats[2], 'dungeonbench.baseline_prompt_bytes')),
+    );
   });
 });

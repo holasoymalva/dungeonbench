@@ -21,6 +21,7 @@ import type {
 } from '@dungeonbench/telemetry';
 import harnessPackage from '../package.json' with { type: 'json' };
 import { Diagnostics } from './diagnostics.js';
+import { sanitizeProviderFailure } from './provider-error.js';
 import { dungeonTools, isToolName, parseTool, type ToolName } from './tools.js';
 
 import {
@@ -28,6 +29,7 @@ import {
   preparePrompt,
   type HarnessConfiguration,
   type HarnessSelection,
+  type HistoryEntry,
 } from './strategy.js';
 
 export const engineVersion = enginePackage.version;
@@ -91,6 +93,10 @@ export type ExecutionEvent =
       maxOutputTokens: number;
       baselinePromptBytes: number;
       sentPromptBytes: number;
+      compactionApplied?: boolean;
+      compactionSavedBytes?: number;
+      historyEntries?: number;
+      compactedEntries?: number;
     }
   | {
       type: 'model_finished';
@@ -109,6 +115,7 @@ export type ExecutionEvent =
       durationMs: number;
       reason: 'provider_error' | 'timeout';
       providerStatus?: number;
+      providerError?: string;
     }
   | { type: 'tool_call'; call: ToolCallRecord }
   | { type: 'terminated'; reason: TerminationReason };
@@ -288,8 +295,11 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
   let reason: TerminationReason = 'model_turn_limit';
   // The model only receives this history of local observations and normalized feedback.
   const observation = observe(state);
-  const history: unknown[] = [{ observation }];
+  const history: HistoryEntry[] = [{ observation }];
   const diagnostics = new Diagnostics(observation);
+  let firstSentPromptBytes: number | null = null;
+  let totalCompactionSavedBytes = 0;
+  let compactedTurns = 0;
 
   for (let turn = 1; turn <= maxModelTurns; turn++) {
     const remainingMs = timeoutMs - (performance.now() - started);
@@ -311,16 +321,27 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
       512,
       tokenBudget - (usage.totalTokens ?? 0),
     );
-    const { baseline, sent: prompt } = preparePrompt(history, harness, {
+    const prepared = preparePrompt(history, harness, {
       modelTurnsAfterCurrent: maxModelTurns - turn,
       measuredTokens:
         usage.totalTokens === null
           ? null
           : Math.max(0, tokenBudget - usage.totalTokens),
     });
+    const prompt = prepared.sent;
     const systemBytes = Buffer.byteLength(instructions);
-    const baselinePromptBytes = systemBytes + Buffer.byteLength(baseline);
+    const baselinePromptBytes =
+      systemBytes + Buffer.byteLength(prepared.baseline);
     const promptBytes = systemBytes + Buffer.byteLength(prompt);
+    firstSentPromptBytes ??= promptBytes;
+    const promptGrowthBytes = promptBytes - firstSentPromptBytes;
+    const compactionSavedBytes = prepared.compactionApplied
+      ? baselinePromptBytes - promptBytes
+      : 0;
+    if (prepared.compactionApplied) {
+      compactedTurns++;
+      totalCompactionSavedBytes += compactionSavedBytes;
+    }
     const endModel = safeTrace(() =>
       trace?.startModel(
         turn,
@@ -329,6 +350,11 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
         {
           baselinePromptBytes,
           sentPromptBytes: promptBytes,
+          promptGrowthBytes,
+          compactionApplied: prepared.compactionApplied,
+          compactionSavedBytes,
+          historyEntries: prepared.historyEntries,
+          compactedEntries: prepared.compactedEntries,
         },
       ),
     );
@@ -341,6 +367,10 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
       maxOutputTokens,
       baselinePromptBytes,
       sentPromptBytes: promptBytes,
+      compactionApplied: prepared.compactionApplied,
+      compactionSavedBytes,
+      historyEntries: prepared.historyEntries,
+      compactedEntries: prepared.compactedEntries,
     });
     let response;
     try {
@@ -363,15 +393,29 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
       cachedInputTokens = null;
       costs.push(null);
       const durationMs = performance.now() - callStarted;
-      const providerStatus = APICallError.isInstance(error)
-        ? error.statusCode
-        : undefined;
+      const failure =
+        reason === 'provider_error' && APICallError.isInstance(error)
+          ? sanitizeProviderFailure({
+              ...(typeof error.statusCode === 'number'
+                ? { status: error.statusCode }
+                : {}),
+              body: error.data,
+              ...(error.responseBody === undefined
+                ? {}
+                : { responseBody: error.responseBody }),
+            })
+          : undefined;
       diagnostics.recordModel(turn, promptBytes, null);
       safeTrace(() =>
         endModel?.({
           durationMs,
           error: reason === 'timeout' ? 'timeout' : 'provider_error',
-          providerStatus,
+          ...(failure?.status === undefined
+            ? {}
+            : { providerStatus: failure.status }),
+          ...(failure?.code === undefined
+            ? {}
+            : { providerError: failure.code }),
         }),
       );
       executionEvents.push({
@@ -379,7 +423,10 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
         turn,
         reason,
         durationMs,
-        ...(providerStatus === undefined ? {} : { providerStatus }),
+        ...(failure?.status === undefined
+          ? {}
+          : { providerStatus: failure.status }),
+        ...(failure?.code === undefined ? {} : { providerError: failure.code }),
       });
       break;
     } finally {
@@ -563,12 +610,17 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
   executionEvents.push({ type: 'terminated', reason });
   const durationMs = performance.now() - started;
   const escaped = state.status === 'won';
+  const diagnosticSummary = diagnostics.result(usage, escaped);
   const summary = safeTrace(() =>
     trace?.finish({
       durationMs,
       terminationReason: reason,
       escaped,
       steps: state.steps,
+      promptGrowthBytes: diagnosticSummary.promptGrowthBytes,
+      inputTokenGrowth: diagnosticSummary.inputTokenGrowth,
+      totalCompactionSavedBytes,
+      compactedTurns,
     }),
   );
   const telemetry: RunRecord['telemetry'] = {
@@ -586,7 +638,7 @@ export async function runDungeon(options: RunOptions): Promise<RunRecord> {
     harness,
     conversationId,
     telemetry,
-    diagnostics: diagnostics.result(usage, escaped),
+    diagnostics: diagnosticSummary,
     cachedInputTokens: modelCalls ? cachedInputTokens : null,
     costSource: reportedCost ? 'provider' : null,
     engineVersion,

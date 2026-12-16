@@ -107,7 +107,7 @@ Start with a dry run to inspect the frozen cases and model-call ceiling. Dry run
 ```sh
 pnpm build
 pnpm dungeonbench benchmark --config experiments/smoke-v2.json --dry-run
-pnpm dungeonbench benchmark --config experiments/pilot-v2.json --dry-run
+pnpm dungeonbench benchmark --config experiments/pilot-v2-openai.json --dry-run
 pnpm dungeonbench benchmark --config experiments/optimization-pilot.json --dry-run
 ```
 
@@ -126,6 +126,8 @@ Use **Load catalog** in the app to inspect the export. Re-running the benchmark 
 [![Leaderboard for the six recorded pilot trials, showing one OpenAI escape, one other stop, and four provider errors](docs/images/real-pilot-leaderboard.png)](docs/images/real-pilot-leaderboard.png)
 
 The first six-trial pilot used the [versioned pilot-v2 manifest](experiments/pilot-v2.json). OpenAI escaped Easy and stopped on Fork after reaching its token budget. Anthropic and Google each returned a provider error before taking an action; their 0% rows **do not measure dungeon-solving ability**. The screenshot shows those failures explicitly. The raw trials and Sentry exports remain private under ignored `runs/`; the image is an actual local app capture, not a mock ranking. Six trials cannot establish a reliable model ranking.
+
+Later runs use [pilot-v2-openai](experiments/pilot-v2-openai.json). It repeats the OpenAI cases only. Anthropic and Google are not part of that continuation.
 
 The earlier [smoke-v2 manifest](experiments/smoke-v2.json) produced a separate real OpenAI escape. Remote Sentry ingestion was verified for that run. [Benchmark methodology](docs/benchmark-methodology.md) · [Evidence package and demo storyboard](evidence/phase-7/README.md)
 

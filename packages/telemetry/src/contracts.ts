@@ -23,6 +23,10 @@ export interface TraceRunResult {
   terminationReason: string;
   escaped: boolean;
   steps: number;
+  promptGrowthBytes?: number | null;
+  inputTokenGrowth?: number | null;
+  totalCompactionSavedBytes?: number;
+  compactedTurns?: number;
 }
 
 export interface TraceToolRequest {
@@ -35,6 +39,7 @@ export interface TraceModelResult {
   durationMs: number;
   error?: 'provider_error' | 'timeout';
   providerStatus?: number | undefined;
+  providerError?: string | undefined;
   responseModel?: string | undefined;
   finishReason?: string;
   inputTokens?: number | null;
@@ -58,12 +63,22 @@ export interface TraceToolResult {
   reason?: string | undefined;
 }
 
+export interface TraceModelContext {
+  baselinePromptBytes: number;
+  sentPromptBytes: number;
+  promptGrowthBytes?: number;
+  compactionApplied?: boolean;
+  compactionSavedBytes?: number;
+  historyEntries?: number;
+  compactedEntries?: number;
+}
+
 export interface RunTrace {
   startModel(
     turn: number,
     maxOutputTokens: number,
     prompt: { system: string; user: string },
-    context?: { baselinePromptBytes: number; sentPromptBytes: number },
+    context?: TraceModelContext,
   ): (result: TraceModelResult) => void;
   startTool(
     turn: number,

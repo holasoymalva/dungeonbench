@@ -21,7 +21,7 @@ import { createRunnerModel, parseModel } from './providers.js';
 const help = `Usage:
   pnpm dungeonbench run --model <provider>/<model> --fixture <fixture> --seed <seed>
     [--max-model-turns 24] [--token-budget 30000] [--timeout-ms 120000] [--out <file>]
-    [--strategy baseline-v1|optimized-v1] [--show-remaining-model-turns] [--show-remaining-measured-tokens]
+    [--strategy baseline-v1|optimized-v1] [--show-remaining-model-turns] [--show-remaining-measured-tokens] [--compact-history]
   pnpm dungeonbench replay <run-file>
   pnpm dungeonbench benchmark --config <manifest.json> [--dry-run] [--out <directory>]
   pnpm dungeonbench report --experiment <directory>
@@ -226,6 +226,7 @@ async function main(args: string[]) {
       strategy: { type: 'string' },
       'show-remaining-model-turns': { type: 'boolean' },
       'show-remaining-measured-tokens': { type: 'boolean' },
+      'compact-history': { type: 'boolean' },
       'max-model-turns': { type: 'string', default: '24' },
       'token-budget': { type: 'string', default: '30000' },
       'timeout-ms': { type: 'string', default: '120000' },
@@ -253,6 +254,7 @@ async function main(args: string[]) {
     flags: {
       showRemainingModelTurns: values['show-remaining-model-turns'],
       showRemainingMeasuredTokens: values['show-remaining-measured-tokens'],
+      compactHistory: values['compact-history'],
     },
   });
   const model = createRunnerModel(spec);

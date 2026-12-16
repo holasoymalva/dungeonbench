@@ -12,6 +12,14 @@ pnpm dungeonbench benchmark --config experiments/baseline.json --dry-run
 
 Dry runs validate the manifest and print the case IDs, hashes, and model-call ceiling. They require no provider or Sentry credentials and create no artifacts.
 
+The active continuation is OpenAI only:
+
+```sh
+pnpm dungeonbench benchmark --config experiments/pilot-v2-openai.json --dry-run
+```
+
+`experiments/pilot-v2.json` remains the record of the six-trial run. Anthropic and Google stay out of the continuation. A provider failure records the HTTP status and an allowlisted error code. Response text is not stored.
+
 ## Configure providers
 
 Copy `.env.example` to `.env` or export the keys. Shell variables take precedence. Enable only the credentials used by the selected manifest.

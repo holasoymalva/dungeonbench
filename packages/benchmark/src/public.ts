@@ -96,6 +96,7 @@ export const publicReplay = z.object({
         .object({
           showRemainingModelTurns: z.boolean(),
           showRemainingMeasuredTokens: z.boolean(),
+          compactHistory: z.boolean().optional(),
         })
         .optional(),
     })

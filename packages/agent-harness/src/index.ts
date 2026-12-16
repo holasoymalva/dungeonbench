@@ -1,3 +1,5 @@
+export { sanitizeProviderFailure } from './provider-error.js';
+export type { SanitizedProviderFailure } from './provider-error.js';
 export { runDungeon, engineVersion, harnessVersion } from './run.js';
 export type {
   ExecutionEvent,

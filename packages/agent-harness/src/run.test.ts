@@ -1,3 +1,4 @@
+import { APICallError } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
 import { replayRun, runDungeon } from './index.js';
@@ -271,6 +272,33 @@ describe('the autonomous harness', () => {
       usage: { totalTokens: null },
     });
     expect(model.doGenerateCalls).toHaveLength(1);
+    expect(JSON.stringify(run)).not.toContain('SENSITIVE_RAW_ERROR');
+  });
+
+  it('records the provider status and allowlisted error code only', async () => {
+    const model = new MockLanguageModelV4({
+      doGenerate: async () => {
+        throw new APICallError({
+          message: 'SENSITIVE_RAW_ERROR',
+          url: 'https://api.anthropic.com/v1/messages',
+          requestBodyValues: { prompt: 'SENSITIVE_RAW_ERROR' },
+          statusCode: 400,
+          responseBody: JSON.stringify({
+            type: 'error',
+            error: { type: 'billing_error', message: 'SENSITIVE_RAW_ERROR' },
+          }),
+        });
+      },
+    });
+    const run = await play(model);
+    expect(run.executionEvents).toContainEqual(
+      expect.objectContaining({
+        type: 'model_interrupted',
+        reason: 'provider_error',
+        providerStatus: 400,
+        providerError: 'billing_error',
+      }),
+    );
     expect(JSON.stringify(run)).not.toContain('SENSITIVE_RAW_ERROR');
   });
 

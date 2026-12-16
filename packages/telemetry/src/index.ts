@@ -4,6 +4,7 @@ import type { RunTelemetry, TraceSummary } from './contracts.js';
 export type {
   RunTelemetry,
   RunTrace,
+  TraceModelContext,
   TraceSummary,
   TraceToolRequest,
 } from './contracts.js';
@@ -173,6 +174,12 @@ export function configureTelemetry(
             'gen_ai.request.max_tokens': maxOutputTokens,
             'dungeonbench.baseline_prompt_bytes': context?.baselinePromptBytes,
             'dungeonbench.sent_prompt_bytes': context?.sentPromptBytes,
+            'dungeonbench.prompt_growth_bytes': context?.promptGrowthBytes,
+            'dungeonbench.compaction_applied': context?.compactionApplied,
+            'dungeonbench.compaction_saved_bytes':
+              context?.compactionSavedBytes,
+            'dungeonbench.history_entries': context?.historyEntries,
+            'dungeonbench.compacted_entries': context?.compactedEntries,
             'dungeonbench.turn': turn,
             ...(inputs
               ? {
@@ -193,6 +200,7 @@ export function configureTelemetry(
               {
                 'dungeonbench.duration_ms': result.durationMs,
                 'dungeonbench.provider_status': result.providerStatus,
+                'dungeonbench.provider_error': result.providerError,
                 'gen_ai.response.model': result.responseModel
                   ? clean(result.responseModel)
                   : undefined,
@@ -290,6 +298,13 @@ export function configureTelemetry(
                   ? 'failed'
                   : 'stopped',
               'dungeonbench.steps': result.steps,
+              'dungeonbench.prompt_growth_bytes':
+                result.promptGrowthBytes ?? undefined,
+              'dungeonbench.input_token_growth':
+                result.inputTokenGrowth ?? undefined,
+              'dungeonbench.total_compaction_saved_bytes':
+                result.totalCompactionSavedBytes,
+              'dungeonbench.compacted_turns': result.compactedTurns,
             },
             infrastructure ? result.terminationReason : undefined,
           );
